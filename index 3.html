@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ポケポケ対戦シミュレーター v3.14</title>
+  <title>Pokepoke Battle Simulator v3.15</title>
   <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#202733;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.app-header{padding:22px max(18px,calc((100% - 1100px)/2));background:#243b61;color:white;display:flex;justify-content:space-between;align-items:center;gap:16px}.app-header h1{font-size:1.45rem;margin:0}.app-header p{margin:5px 0 0;color:#d4deef}.version{font-size:.8rem;background:#ffffff20;padding:6px 10px;border-radius:20px}.tabs{display:flex;gap:6px;padding:10px max(12px,calc((100% - 1100px)/2));background:#fff;border-bottom:1px solid #dce2eb;position:sticky;top:0;z-index:3}.tabs button{background:transparent;color:#35435a;border-radius:8px}.tabs button.active{background:#e7eef9;color:#1d477e;font-weight:700}main{max-width:1100px;margin:20px auto;padding:0 14px}.view{display:none}.view.active{display:block}.section-head{margin:18px 0}.section-head h2{margin:0}.section-head p,.hint{color:#687486;font-size:.9rem}.panel{background:#fff;border:1px solid #dce2eb;border-radius:13px;padding:16px;margin:14px 0}.panel h3{margin:0 0 12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid label{display:flex;flex-direction:column;gap:5px;font-size:.9rem}.wide{grid-column:1/-1}input,select,textarea{font:inherit;border:1px solid #cbd3df;border-radius:8px;padding:9px;background:#fff;min-width:0}button,.file-button{font:inherit;border:0;border-radius:8px;padding:10px 13px;background:#28466f;color:#fff;cursor:pointer;display:inline-block}button.secondary,.file-button{background:#e9edf4;color:#27364d}.file-button input{display:none}.form-actions,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.list-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.list-head input{max-width:260px}.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.entry{border:1px solid #d5dce7;border-radius:10px;padding:10px;min-width:0}.entry img{width:100%;height:120px;object-fit:contain;background:#f7f8fb;border-radius:7px}.entry h4{margin:8px 0 4px}.entry small{display:block;color:#687486}.entry .actions{margin-top:8px}.entry button{font-size:.83rem;padding:7px 9px}.deck-builder{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:15px}.deck-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #edf0f4}.deck-row button{padding:5px 9px}.hidden{display:none!important}.status{font-weight:700;color:#1d477e}.battle-player{border:1px solid #dce2eb;border-radius:10px;padding:12px;margin:10px 0}.battle-zones{display:flex;gap:10px}.zone{flex:1;background:#f5f7fa;border:1px dashed #aab6c7;border-radius:9px;padding:10px;min-height:65px}.hand{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.hand button{background:#edf2fa;color:#27364d;border:1px solid #ccd6e5}.hand button:disabled{opacity:.5}footer{text-align:center;color:#788394;padding:25px;font-size:.85rem}@media(max-width:650px){.app-header{padding:18px;align-items:flex-start}.form-grid,.deck-builder{grid-template-columns:1fr}.wide{grid-column:auto}.list-head{align-items:stretch;flex-direction:column}.list-head input{max-width:none}.battle-zones{flex-direction:column}}
 .energy-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}.energy-controls label{display:flex;flex-direction:column;gap:5px;min-width:140px}.energy-controls button{align-self:end}
@@ -39,8 +39,8 @@
 </head>
 <body>
 <header class="app-header">
-  <div><h1>ポケポケ対戦シミュレーター</h1><p>カード管理・デッキ構築・対戦をまとめる統合版</p></div>
-  <span class="version">開発版 3.14</span>
+  <div><h1>Pokepoke Battle Simulator</h1><p>カード管理・デッキ構築・CPU対CPUシミュレーション</p></div>
+  <span class="version">Development v3.15</span>
 </header>
 <nav class="tabs" aria-label="メインメニュー">
   <button class="tab active" data-view="cards">カード管理</button>
@@ -139,23 +139,23 @@
     <div class="section-head"><div><h2>対戦準備</h2><p>保存したデッキを選んで対戦セットアップを開始します。</p></div></div>
     <div class="panel">
       <div class="form-grid">
-        <label>プレイヤー1のデッキ<select id="battle-deck-1"></select></label>
-        <label>プレイヤー2のデッキ<select id="battle-deck-2"></select></label>
+        <label>CPU A のデッキ<select id="battle-deck-1"></select></label>
+        <label>CPU B のデッキ<select id="battle-deck-2"></select></label>
         <label>先攻・後攻<select id="battle-order"><option value="coin">擬似コイントス</option><option value="0">プレイヤー1が先攻</option><option value="1">プレイヤー2が先攻</option></select></label>
       </div>
-      <button id="start-battle">手動対戦を準備する</button>
+      <button id="start-battle" hidden>手動対戦を準備する</button>
     </div>
     <div class="panel" id="auto-panel">
-      <h3>自動対戦シミュレーション</h3>
-      <p class="hint">選択した2つのデッキをCPU同士で対戦させます。各対戦は登録カードの効果対応範囲内で進行します。</p>
+      <h3>CPU vs CPU Simulation</h3>
+      <p class="hint">CPU A と CPU B が自動で対戦します。各対戦は登録カードの効果対応範囲内で進行します。</p>
       <div class="form-grid">
         <label>対戦回数（1〜10,000）<input id="auto-count" type="number" min="1" max="10000" value="100"></label>
-        <label>先攻・後攻<select id="auto-order"><option value="coin">毎回ランダム</option><option value="0">プレイヤー1が先攻</option><option value="1">プレイヤー2が先攻</option></select></label>
+        <label>先攻・後攻<select id="auto-order"><option value="coin">毎回ランダム</option><option value="0">CPU A が先攻</option><option value="1">CPU B が先攻</option></select></label>
       </div>
       <div class="actions"><button id="auto-start">自動対戦を開始</button><button id="auto-cancel" class="secondary" disabled>途中キャンセル</button></div>
       <div id="auto-progress" class="status">待機中</div><div id="auto-result"></div>
     </div>
-    <div id="battle-area" class="panel hidden">
+    <div id="battle-area" class="panel hidden" hidden>
       <div id="battle-status" class="status"></div>
       <div id="battle-setup"></div>
       <div id="battle-board"></div>
@@ -179,7 +179,7 @@
     <p class="hint">履歴は現在使用しているブラウザのローカルストレージに保存されます。別の端末・ブラウザとの同期やクラウド保存には対応していません。</p>
   </section>
 </main>
-<footer>ポケポケ対戦シミュレーター / ローカル保存型プロトタイプ</footer>
+<footer>Pokepoke Battle Simulator / Local Browser Prototype</footer>
 <script>
 const __mods={}; const __cache={};
 __mods["auto-simulator.js"]=(module,exports,__require)=>{
@@ -483,13 +483,13 @@ function show(view){document.querySelectorAll(".tab").forEach(b=>b.classList.tog
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(b.dataset.view));
 function clearCardForm(){$("card-form").reset();$("card-form").querySelectorAll("details").forEach(d=>d.open=false);$("card-id").value="";$("card-retreat").value="0";$("attack-cost").value="0";$("attack-damage").value="0";if($("image-note"))$("image-note").textContent="画像はこのブラウザ内に保存します。";const w=$("card-known-match-wrap");if(w)w.classList.add("hidden");const m=$("card-known-match");if(m)m.innerHTML=""}
 function renderCards(){
- const q=value("card-search").toLowerCase(),kind=value("card-kind-filter"),type=value("card-type-filter").toLowerCase(),status=value("card-implementation-filter");
- const all=cards.all(),filtered=all.filter(c=>(c.name+" "+c.number+" "+c.expansion+" "+c.illustrator).toLowerCase().includes(q)&&(!kind||c.kind===kind)&&(!type||String(c.type||"").toLowerCase().includes(type))&&(!status||c.implementationStatus===status));
+ const q=value("card-search").trim().toLowerCase(),kind=value("card-kind-filter"),type=value("card-type-filter").toLowerCase(),status=value("card-implementation-filter");
+ const all=cards.all(),filtered=q?all.filter(c=>(c.name+" "+c.number+" "+c.expansion+" "+c.illustrator).toLowerCase().includes(q)&&(!kind||c.kind===kind)&&(!type||String(c.type||"").toLowerCase().includes(type))&&(!status||c.implementationStatus===status)):[];
  const counts={unreviewed:0,partial:0,supported:0,unsupported:0};all.forEach(c=>counts[c.implementationStatus||"unreviewed"]++);
- $("card-count").textContent=`登録 ${all.length}枚 ／ 表示 ${filtered.length}枚`;
+ $("card-count").textContent=q?`登録 ${all.length}枚 ／ 検索結果 ${filtered.length}枚`:`登録 ${all.length}枚 ／ カード名・番号・パック名を検索してください`;
  const labels={unreviewed:"未確認",partial:"一部対応",supported:"対応済み",unsupported:"未対応"};
  $("effect-coverage").innerHTML=Object.entries(counts).map(([k,n])=>`<b>${labels[k]}：${n}枚</b>`).join("");
- $("card-list").innerHTML=filtered.map(c=>`<article class="entry">${cardArt(c,"card-art")}<h4>${esc(c.name)}</h4><small>${esc(c.number||"番号なし")} / ${esc(c.kind||"")}</small><small>${c.hp?c.hp+" HP / ":""}${esc(c.type||"")}</small>${c.rarity?`<small>レアリティ：${esc(c.rarity)}</small>`:""}${c.expansion?`<small>収録：${esc(c.expansion)}</small>`:""}${c.attacks?.length?`<small>ワザ：${c.attacks.map(a=>esc(a.name)).join("・")}</small>`:""}${c.abilityName?`<small>特性：${esc(c.abilityName)}</small>`:""}${c.effectType?`<small>効果：${esc(c.effectType)}</small>`:""}${c.evolutionEffectType?`<small>進化時：${esc(c.evolutionEffectType)}</small>`:""}<small>対戦対応：${({unreviewed:"未確認",partial:"一部対応",supported:"対応済み",unsupported:"未対応"})[c.implementationStatus||"unreviewed"]}</small>${imageAudit.has(c.id)?`<small class="image-audit-${imageAudit.get(c.id).status}">画像：${({ok:"表示可能",broken:"表示不可",missing:"画像情報なし"})[imageAudit.get(c.id).status]}</small>`:""}${c.implementationNote?`<small>メモ：${esc(c.implementationNote)}</small>`:""}<div class="actions"><button data-edit="${c.id}">編集</button><button class="secondary" data-del="${c.id}">削除</button></div></article>`).join("")||"<p>条件に一致するカードはありません。</p>";
+ $("card-list").innerHTML=filtered.map(c=>`<article class="entry">${cardArt(c,"card-art")}<h4>${esc(c.name)}</h4><small>${esc(c.number||"番号なし")} / ${esc(c.kind||"")}</small><small>${c.hp?c.hp+" HP / ":""}${esc(c.type||"")}</small>${c.rarity?`<small>レアリティ：${esc(c.rarity)}</small>`:""}${c.expansion?`<small>収録：${esc(c.expansion)}</small>`:""}${c.attacks?.length?`<small>ワザ：${c.attacks.map(a=>esc(a.name)).join("・")}</small>`:""}${c.abilityName?`<small>特性：${esc(c.abilityName)}</small>`:""}${c.effectType?`<small>効果：${esc(c.effectType)}</small>`:""}${c.evolutionEffectType?`<small>進化時：${esc(c.evolutionEffectType)}</small>`:""}<small>対戦対応：${({unreviewed:"未確認",partial:"一部対応",supported:"対応済み",unsupported:"未対応"})[c.implementationStatus||"unreviewed"]}</small>${imageAudit.has(c.id)?`<small class="image-audit-${imageAudit.get(c.id).status}">画像：${({ok:"表示可能",broken:"表示不可",missing:"画像情報なし"})[imageAudit.get(c.id).status]}</small>`:""}${c.implementationNote?`<small>メモ：${esc(c.implementationNote)}</small>`:""}<div class="actions"><button data-edit="${c.id}">編集</button><button class="secondary" data-del="${c.id}">削除</button></div></article>`).join("")||"<p>${q?"検索条件に一致するカードはありません。":"カード名・カード番号・パック名を入力すると、該当カードだけ表示されます。"}</p>";
  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editCard(b.dataset.edit));document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("このカードを削除しますか？")){cards.remove(b.dataset.del);renderCards();renderDeckBuilder()}})
 }
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -727,10 +727,10 @@ $("auto-start").onclick=async()=>{
   const idA=value("battle-deck-1"),idB=value("battle-deck-2");const a=decks.expand(idA,cards),b=decks.expand(idB,cards);
   if(a.length!==20||b.length!==20)throw Error("各デッキに20枚必要です");
   autoRunning=true;autoCancelRequested=false;$("auto-start").disabled=true;$("auto-cancel").disabled=false;$("auto-progress").textContent=`準備中：0 / ${count}`;$("auto-result").innerHTML="";
-  const result=await simulateBatch(a,b,count,{order:value("auto-order"),shouldCancel:()=>autoCancelRequested,onProgress:p=>{$("auto-progress").textContent=`進行中：${p.completed.toLocaleString()} / ${count.toLocaleString()}（${p.percent.toFixed(1)}%）｜P1 ${p.p1Wins}勝・P2 ${p.p2Wins}勝・引き分け ${p.draws}`}});
+  const result=await simulateBatch(a,b,count,{order:value("auto-order"),shouldCancel:()=>autoCancelRequested,onProgress:p=>{$("auto-progress").textContent=`進行中：${p.completed.toLocaleString()} / ${count.toLocaleString()}（${p.percent.toFixed(1)}%）｜CPU A ${p.p1Wins}勝・CPU B ${p.p2Wins}勝・引き分け ${p.draws}`}});
   const record={id:uid(),startedAt:new Date().toISOString(),finishedAt:new Date().toISOString(),deckNames:[decks.get(idA)?.name||"P1",decks.get(idB)?.name||"P2"],requested:count,completed:result.completed,failed:result.failed,cancelled:result.cancelled,p1Wins:result.p1Wins,p2Wins:result.p2Wins,draws:result.draws,p1WinRate:result.p1WinRate,p2WinRate:result.p2WinRate,drawRate:result.drawRate,p1Starts:result.p1Starts,p2Starts:result.p2Starts,firstPlayerWins:result.firstPlayerWins,secondPlayerWins:result.secondPlayerWins,firstPlayerLosses:result.firstPlayerLosses,secondPlayerLosses:result.secondPlayerLosses,firstPlayerWinRate:result.firstPlayerWinRate,secondPlayerWinRate:result.secondPlayerWinRate,averageTurns:result.averageTurns,minTurns:result.minTurns,maxTurns:result.maxTurns,turnDistribution:result.turnDistribution,averageP1Points:result.averageP1Points,averageP2Points:result.averageP2Points,sampleLogs:result.logs,errors:result.errors};saveAutoResult(record);
  $("auto-progress").textContent=result.cancelled?`キャンセル：${result.completed}戦完了・${result.failed}戦失敗（予定${count}戦）`:`完了：${result.completed.toLocaleString()}戦・${result.failed}戦失敗（予定${count.toLocaleString()}戦）`;
- $("auto-result").innerHTML=`<div class="history-stats"><b>プレイヤー1：${result.p1Wins}勝（${result.p1WinRate.toFixed(1)}%）</b><b>プレイヤー2：${result.p2Wins}勝（${result.p2WinRate.toFixed(1)}%）</b><b>引き分け：${result.draws}（${result.drawRate.toFixed(1)}%）</b></div><p>平均獲得ポイント：P1 ${result.averageP1Points.toFixed(2)} ／ P2 ${result.averageP2Points.toFixed(2)}</p><div class="history-stats"><b>先攻勝率：${result.firstPlayerWinRate.toFixed(1)}%（${result.firstPlayerWins}勝）</b><b>後攻勝率：${result.secondPlayerWinRate.toFixed(1)}%（${result.secondPlayerWins}勝）</b><b>P1先攻：${result.p1Starts}回</b><b>P2先攻：${result.p2Starts}回</b><b>平均ターン数：${result.averageTurns.toFixed(1)}</b><b>最短／最長：${result.minTurns??0}／${result.maxTurns}ターン</b></div><p>失敗した対戦：${result.failed}戦</p><p class="hint">P1/P2勝率は完了試合数（引き分けを含む）を分母にしています。先攻/後攻勝率は、それぞれ先攻・後攻を担当した試合のうち引き分けを除いた勝率です。サンプルログは最大100件です。</p><h4>勝率グラフ</h4><div class="chart-panel">${makeBar("P1デッキ",result.p1WinRate)}${makeBar("P2デッキ",result.p2WinRate)}${makeBar("先攻側",result.firstPlayerWinRate)}${makeBar("後攻側",result.secondPlayerWinRate)}</div><h4>対戦ターン数の分布</h4>${renderTurnChart(result.turnDistribution)}`;
+ $("auto-result").innerHTML=`<div class="history-stats"><b>CPU A：${result.p1Wins}勝（${result.p1WinRate.toFixed(1)}%）</b><b>CPU B：${result.p2Wins}勝（${result.p2WinRate.toFixed(1)}%）</b><b>引き分け：${result.draws}（${result.drawRate.toFixed(1)}%）</b></div><p>平均獲得ポイント：P1 ${result.averageP1Points.toFixed(2)} ／ P2 ${result.averageP2Points.toFixed(2)}</p><div class="history-stats"><b>先攻勝率：${result.firstPlayerWinRate.toFixed(1)}%（${result.firstPlayerWins}勝）</b><b>後攻勝率：${result.secondPlayerWinRate.toFixed(1)}%（${result.secondPlayerWins}勝）</b><b>P1先攻：${result.p1Starts}回</b><b>P2先攻：${result.p2Starts}回</b><b>平均ターン数：${result.averageTurns.toFixed(1)}</b><b>最短／最長：${result.minTurns??0}／${result.maxTurns}ターン</b></div><p>失敗した対戦：${result.failed}戦</p><p class="hint">P1/P2勝率は完了試合数（引き分けを含む）を分母にしています。先攻/後攻勝率は、それぞれ先攻・後攻を担当した試合のうち引き分けを除いた勝率です。サンプルログは最大100件です。</p><h4>勝率グラフ</h4><div class="chart-panel">${makeBar("P1デッキ",result.p1WinRate)}${makeBar("P2デッキ",result.p2WinRate)}${makeBar("先攻側",result.firstPlayerWinRate)}${makeBar("後攻側",result.secondPlayerWinRate)}</div><h4>対戦ターン数の分布</h4>${renderTurnChart(result.turnDistribution)}`;
  }catch(err){notify(err)}finally{autoRunning=false;$("auto-start").disabled=false;$("auto-cancel").disabled=true}
 };
 $("auto-cancel").onclick=()=>{if(autoRunning){autoCancelRequested=true;$("auto-progress").textContent+="（停止処理中…）"}};
