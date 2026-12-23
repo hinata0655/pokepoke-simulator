@@ -29,7 +29,9 @@
   syncStatus("クラウドデータを読み込み中…");
   const {data,error}=await client.from("user_data").select("data").eq("user_id",currentUser.id).maybeSingle();
   if(error){syncStatus("読み込みエラー："+error.message);return}
-  const merged=mergeArrays(readLocal(),data?.data||{});writeLocal(merged);lastSnapshot=JSON.stringify(readLocal());await saveCloud();
+  const remote=data?.data||{};
+  const remoteSnapshot=JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,Array.isArray(remote[k])?remote[k]:[]])));
+  const merged=mergeArrays(readLocal(),remote);writeLocal(merged);lastSnapshot=remoteSnapshot;await saveCloud();
   syncStatus("クラウドに同期済み");if(syncTimer)clearInterval(syncTimer);
   syncTimer=setInterval(()=>{if(JSON.stringify(readLocal())!==lastSnapshot)saveCloud()},3000);
  };
@@ -43,6 +45,14 @@
    const {data,error}=await client.auth.getSession();if(error)throw error;
    if(data.session){currentUser=data.session.user;showApp();await startSync()}else showLogin();
    client.auth.onAuthStateChange(async(event,session)=>{
+    if(event==="PASSWORD_RECOVERY"){
+     $("auth-title").textContent="新しいパスワードを設定";
+     $("auth-submit").textContent="パスワードを更新";
+     $("auth-password").setAttribute("autocomplete","new-password");
+     $("auth-password").setAttribute("placeholder","新しいパスワード（8文字以上）");
+     status("新しいパスワードを入力して「パスワードを更新」を押してください。");
+     $("auth-shell").style.display="block";document.body.classList.add("auth-locked");
+    }
     if(session?.user){const changed=currentUser?.id!==session.user.id;currentUser=session.user;showApp();if(changed)await startSync()}
     else{currentUser=null;lastSnapshot="";showLogin()}
    });
@@ -51,8 +61,16 @@
  $("auth-form").addEventListener("submit",async e=>{
   e.preventDefault();if(!client){status("Supabaseの設定が完了していません。");return}
   setBusy(true);status("ログインしています…");
-  try{const {data,error}=await client.auth.signInWithPassword({email:$("auth-email").value.trim(),password:$("auth-password").value});if(error)throw error;currentUser=data.user;showApp();await startSync();status("ログインしました")}
-  catch(err){status("ログインできませんでした："+err.message)}finally{setBusy(false)}
+  try{
+   if($("auth-submit").textContent==="パスワードを更新"){
+    const {error}=await client.auth.updateUser({password:$("auth-password").value});if(error)throw error;
+    $("auth-title").textContent="シミュレーターにログイン";$("auth-submit").textContent="ログイン";
+    $("auth-password").setAttribute("autocomplete","current-password");status("パスワードを更新しました。ログインしてください。");
+   }else{
+    const {data,error}=await client.auth.signInWithPassword({email:$("auth-email").value.trim(),password:$("auth-password").value});if(error)throw error;
+    currentUser=data.user;showApp();await startSync();status("ログインしました");
+   }
+  }catch(err){status("処理できませんでした："+err.message)}finally{setBusy(false)}
  });
  $("auth-signup").addEventListener("click",async()=>{
   if(!client){status("Supabaseの設定が完了していません。");return}
