@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pokepoke Battle Simulator v3.15</title>
+  <title>Pokepoke Battle Simulator v3.16</title>
   <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#202733;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.app-header{padding:22px max(18px,calc((100% - 1100px)/2));background:#243b61;color:white;display:flex;justify-content:space-between;align-items:center;gap:16px}.app-header h1{font-size:1.45rem;margin:0}.app-header p{margin:5px 0 0;color:#d4deef}.version{font-size:.8rem;background:#ffffff20;padding:6px 10px;border-radius:20px}.tabs{display:flex;gap:6px;padding:10px max(12px,calc((100% - 1100px)/2));background:#fff;border-bottom:1px solid #dce2eb;position:sticky;top:0;z-index:3}.tabs button{background:transparent;color:#35435a;border-radius:8px}.tabs button.active{background:#e7eef9;color:#1d477e;font-weight:700}main{max-width:1100px;margin:20px auto;padding:0 14px}.view{display:none}.view.active{display:block}.section-head{margin:18px 0}.section-head h2{margin:0}.section-head p,.hint{color:#687486;font-size:.9rem}.panel{background:#fff;border:1px solid #dce2eb;border-radius:13px;padding:16px;margin:14px 0}.panel h3{margin:0 0 12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid label{display:flex;flex-direction:column;gap:5px;font-size:.9rem}.wide{grid-column:1/-1}input,select,textarea{font:inherit;border:1px solid #cbd3df;border-radius:8px;padding:9px;background:#fff;min-width:0}button,.file-button{font:inherit;border:0;border-radius:8px;padding:10px 13px;background:#28466f;color:#fff;cursor:pointer;display:inline-block}button.secondary,.file-button{background:#e9edf4;color:#27364d}.file-button input{display:none}.form-actions,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.list-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.list-head input{max-width:260px}.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.entry{border:1px solid #d5dce7;border-radius:10px;padding:10px;min-width:0}.entry img{width:100%;height:120px;object-fit:contain;background:#f7f8fb;border-radius:7px}.entry h4{margin:8px 0 4px}.entry small{display:block;color:#687486}.entry .actions{margin-top:8px}.entry button{font-size:.83rem;padding:7px 9px}.deck-builder{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:15px}.deck-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #edf0f4}.deck-row button{padding:5px 9px}.hidden{display:none!important}.status{font-weight:700;color:#1d477e}.battle-player{border:1px solid #dce2eb;border-radius:10px;padding:12px;margin:10px 0}.battle-zones{display:flex;gap:10px}.zone{flex:1;background:#f5f7fa;border:1px dashed #aab6c7;border-radius:9px;padding:10px;min-height:65px}.hand{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.hand button{background:#edf2fa;color:#27364d;border:1px solid #ccd6e5}.hand button:disabled{opacity:.5}footer{text-align:center;color:#788394;padding:25px;font-size:.85rem}@media(max-width:650px){.app-header{padding:18px;align-items:flex-start}.form-grid,.deck-builder{grid-template-columns:1fr}.wide{grid-column:auto}.list-head{align-items:stretch;flex-direction:column}.list-head input{max-width:none}.battle-zones{flex-direction:column}}
 .energy-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}.energy-controls label{display:flex;flex-direction:column;gap:5px;min-width:140px}.energy-controls button{align-self:end}
@@ -40,7 +40,7 @@
 <body>
 <header class="app-header">
   <div><h1>Pokepoke Battle Simulator</h1><p>カード管理・デッキ構築・CPU対CPUシミュレーション</p></div>
-  <span class="version">Development v3.15</span>
+  <span class="version">Development v3.16</span>
 </header>
 <nav class="tabs" aria-label="メインメニュー">
   <button class="tab active" data-view="cards">カード管理</button>
@@ -58,7 +58,8 @@
         <div class="quick-fields">
           <label>カード名<input id="card-name" required maxlength="80" placeholder="例：ピカチュウex" autocomplete="off"></label>
           <label>カード番号<input id="card-number" maxlength="40" placeholder="例：C1-050"></label>
-          <label>種類<select id="card-kind"><option>ポケモン</option><option>グッズ</option><option>サポート</option><option>ポケモンのどうぐ</option><option>スタジアム</option></select></label>
+          <label>カード分類<select id="card-kind" required><option value="ポケモン">ポケモン（たね・進化・ex）</option><option value="グッズ">グッズ</option><option value="サポート">サポート</option><option value="ポケモンのどうぐ">ポケモンのどうぐ</option><option value="スタジアム">スタジアム</option></select></label>
+          <p class="hint wide" id="card-kind-help">ポケモンは「ポケモン」、トレーナーズは「グッズ／サポート／ポケモンのどうぐ／スタジアム」を選択してください。</p>
           <label>タイプ<input id="card-type" placeholder="例：雷・水・無色"></label>
           <label>HP<input id="card-hp" type="number" min="0" max="999"></label>
           <label>弱点（相手のタイプ）<select id="card-weakness"><option value="">なし／未設定</option><option value="草">草</option><option value="炎">炎</option><option value="水">水</option><option value="雷">雷</option><option value="超">超</option><option value="闘">闘</option><option value="悪">悪</option><option value="鋼">鋼</option><option value="ドラゴン">ドラゴン</option><option value="無色">無色</option></select></label>
@@ -530,16 +531,28 @@ $("audit-card-images").onclick=runImageAudit;
 $("export-json").onclick=()=>{const blob=new Blob([cards.export()],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="pokepoke-cards.json";a.click();URL.revokeObjectURL(url)};
 $("import-json").onchange=async e=>{try{const count=cards.import(JSON.parse(await e.target.files[0].text()),{mode:value("import-mode")});renderCards();renderDeckBuilder();alert(`${count}枚のカードデータを読み込みました`)}catch(err){notify(err)}e.target.value=""};
 const pocketTypeMap={grass:"草",fire:"炎",water:"水",lightning:"雷",psychic:"超",fighting:"闘",darkness:"悪",metal:"鋼",dragon:"ドラゴン",colorless:"無色"};
+function classifyPocketCardKind(raw={}){
+ const values=[raw.type,raw.supertype,raw.cardType,raw.card_type,raw.category,raw.subtype,raw.trainerType,raw.trainer_type,raw.trainerCategory,raw.trainer_category]
+  .filter(v=>v!==undefined&&v!==null).map(v=>String(v).trim().toLowerCase().replace(/[ _-]+/g," "));
+ const joined=values.join(" | ");
+ if(values.some(v=>["pokemon","pokémon","ポケモン"].includes(v))||/pokemon|pokémon|ポケモン/.test(joined)&&!/tool|どうぐ/.test(joined))return "ポケモン";
+ if(/supporter|support|サポート/.test(joined))return "サポート";
+ if(/stadium|スタジアム/.test(joined))return "スタジアム";
+ if(/pokemon tool|pokémon tool|tool|どうぐ/.test(joined))return "ポケモンのどうぐ";
+ if(/item|goods|グッズ/.test(joined))return "グッズ";
+ // Pokémon PocketのTrainer分類でサブタイプが欠けている場合のみグッズにする。
+ return "グッズ";
+}
 function mapExternalPocketCard(raw){
- const pokemon=String(raw.type||"").toLowerCase()==="pokemon";
- const subtype=String(raw.subtype||raw.trainerType||raw.category||"").toLowerCase();
- let kind="グッズ"; if(!pokemon){if(subtype.includes("support"))kind="サポート";else if(subtype.includes("tool")||subtype.includes("pokemon tool"))kind="ポケモンのどうぐ";else if(subtype.includes("stadium"))kind="スタジアム";}
+ const kind=classifyPocketCardKind(raw);
+ const pokemon=kind==="ポケモン";
+ const sourceCategory=[raw.supertype,raw.type,raw.category,raw.subtype,raw.trainerType,raw.cardType].filter(Boolean).join(" / ");
  const stage=raw.stage==="basic"||raw.stage===0?"basic":Number(raw.stage)===1?"stage1":Number(raw.stage)>=2?"stage2":"none";
  const rawAttacks=Array.isArray(raw.attacks)?raw.attacks:(raw.attack?[raw.attack]:[]);
  const attacks=rawAttacks.slice(0,2).map(a=>{const costs=Array.isArray(a.costTypes)?a.costTypes:(Array.isArray(a.cost)?a.cost:[]);const costTypes=costs.map(x=>pocketTypeMap[String(x).toLowerCase()]||String(x));const cost=Number(a.energyCost??a.costCount??(Array.isArray(a.cost)?a.cost.length:a.cost??0));return {name:a.name||a.title||"",cost,costTypes,damage:Number.parseInt(String(a.damage??a.power??0).replace(/[^0-9]/g,""),10)||0,discard:Number(a.discard||a.energyDiscard||0),bonusDamage:Number(a.bonusDamage||0),effectType:a.effectType||""}}).filter(a=>a.name);
  const ability=raw.ability&&typeof raw.ability==="object"?raw.ability:{};
  const effect=raw.effect||raw.description||raw.text||"";
- return {name:raw.name||"",number:`${raw.set||""}-${String(raw.number??"").padStart(3,"0")}`,rarity:raw.rarity||"",expansion:raw.set||"",kind,stage:pokemon?stage:"none",evolvesFrom:raw.evolvesFrom||"",type:pocketTypeMap[String(raw.element||raw.energyType||"").toLowerCase()]||String(raw.element||raw.energyType||""),hp:Number(raw.health||raw.hp||0),weakness:pocketTypeMap[String(raw.weakness||"").toLowerCase()]||String(raw.weakness||""),retreat:Number(raw.retreatCost??raw.retreat??0),attacks,effect,officialText:effect,abilityName:ability.name||raw.abilityName||"",abilityType:raw.abilityType||"",implementationStatus:attacks.length||effect?"partial":"unreviewed",implementationNote:"自動取得データ。カード効果の正確性・対戦対応状況は要確認。",image:"",source:"pokemon-tcg-pocket-database",sourceImage:raw.image||"",packs:raw.packs||[]};
+ return {name:raw.name||"",number:`${raw.set||""}-${String(raw.number??"").padStart(3,"0")}`,rarity:raw.rarity||"",expansion:raw.set||"",kind,sourceCategory,sourceSubtype:String(raw.subtype||raw.trainerType||raw.category||""),stage:pokemon?stage:"none",evolvesFrom:raw.evolvesFrom||"",type:pocketTypeMap[String(raw.element||raw.energyType||"").toLowerCase()]||String(raw.element||raw.energyType||""),hp:Number(raw.health||raw.hp||0),weakness:pocketTypeMap[String(raw.weakness||"").toLowerCase()]||String(raw.weakness||""),retreat:Number(raw.retreatCost??raw.retreat??0),attacks,effect,officialText:effect,abilityName:ability.name||raw.abilityName||"",abilityType:raw.abilityType||"",implementationStatus:attacks.length||effect?"partial":"unreviewed",implementationNote:"自動取得データ。カード効果の正確性・対戦対応状況は要確認。",image:"",source:"pokemon-tcg-pocket-database",sourceImage:raw.image||"",packs:raw.packs||[]};
 }
 async function autoRegisterPocketCards(){
  const status=$("bulk-import-status");
@@ -757,6 +770,15 @@ exports.DeckManager=DeckManager;
 __mods["card-db.js"]=(module,exports,__require)=>{
 const {load,save,cardKey,uid}=__require("storage.js");
 const CARD_KINDS = ["ポケモン","グッズ","サポート","ポケモンのどうぐ","スタジアム"];
+function normalizeCardKind(value,sourceCategory="",sourceSubtype=""){
+  const text=[value,sourceCategory,sourceSubtype].filter(Boolean).join(" ").toLowerCase().replace(/[ _-]+/g," ");
+  if(/supporter|support|サポート/.test(text))return "サポート";
+  if(/stadium|スタジアム/.test(text))return "スタジアム";
+  if(/pokemon tool|pokémon tool|tool|どうぐ/.test(text))return "ポケモンのどうぐ";
+  if(/item|goods|グッズ/.test(text))return "グッズ";
+  if(/pokemon|pokémon|ポケモン/.test(text))return "ポケモン";
+  return CARD_KINDS.includes(value)?value:"ポケモン";
+}
 const STAGES = ["basic","stage1","stage2","none"];
 const MAX_IMAGE_CHARS = 8_000_000;
 
@@ -803,7 +825,7 @@ class CardDatabase {
     c.id=c.id||uid();
     c.name=String(c.name||"").trim();
     c.number=String(c.number||"").trim();
-    c.kind=CARD_KINDS.includes(c.kind)?c.kind:"ポケモン";
+    c.kind=normalizeCardKind(c.kind,c.sourceCategory,c.sourceSubtype);
     c.stage=STAGES.includes(c.stage)?c.stage:(c.kind==="ポケモン"?"basic":"none");
     c.evolvesFrom=String(c.evolvesFrom||"").trim();
     c.type=String(c.type||"").trim();
