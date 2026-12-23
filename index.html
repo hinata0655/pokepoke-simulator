@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ポケポケ対戦シミュレーター v3.11</title>
+  <title>ポケポケ対戦シミュレーター v3.13</title>
   <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#202733;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.app-header{padding:22px max(18px,calc((100% - 1100px)/2));background:#243b61;color:white;display:flex;justify-content:space-between;align-items:center;gap:16px}.app-header h1{font-size:1.45rem;margin:0}.app-header p{margin:5px 0 0;color:#d4deef}.version{font-size:.8rem;background:#ffffff20;padding:6px 10px;border-radius:20px}.tabs{display:flex;gap:6px;padding:10px max(12px,calc((100% - 1100px)/2));background:#fff;border-bottom:1px solid #dce2eb;position:sticky;top:0;z-index:3}.tabs button{background:transparent;color:#35435a;border-radius:8px}.tabs button.active{background:#e7eef9;color:#1d477e;font-weight:700}main{max-width:1100px;margin:20px auto;padding:0 14px}.view{display:none}.view.active{display:block}.section-head{margin:18px 0}.section-head h2{margin:0}.section-head p,.hint{color:#687486;font-size:.9rem}.panel{background:#fff;border:1px solid #dce2eb;border-radius:13px;padding:16px;margin:14px 0}.panel h3{margin:0 0 12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid label{display:flex;flex-direction:column;gap:5px;font-size:.9rem}.wide{grid-column:1/-1}input,select,textarea{font:inherit;border:1px solid #cbd3df;border-radius:8px;padding:9px;background:#fff;min-width:0}button,.file-button{font:inherit;border:0;border-radius:8px;padding:10px 13px;background:#28466f;color:#fff;cursor:pointer;display:inline-block}button.secondary,.file-button{background:#e9edf4;color:#27364d}.file-button input{display:none}.form-actions,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.list-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.list-head input{max-width:260px}.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.entry{border:1px solid #d5dce7;border-radius:10px;padding:10px;min-width:0}.entry img{width:100%;height:120px;object-fit:contain;background:#f7f8fb;border-radius:7px}.entry h4{margin:8px 0 4px}.entry small{display:block;color:#687486}.entry .actions{margin-top:8px}.entry button{font-size:.83rem;padding:7px 9px}.deck-builder{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:15px}.deck-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #edf0f4}.deck-row button{padding:5px 9px}.hidden{display:none!important}.status{font-weight:700;color:#1d477e}.battle-player{border:1px solid #dce2eb;border-radius:10px;padding:12px;margin:10px 0}.battle-zones{display:flex;gap:10px}.zone{flex:1;background:#f5f7fa;border:1px dashed #aab6c7;border-radius:9px;padding:10px;min-height:65px}.hand{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.hand button{background:#edf2fa;color:#27364d;border:1px solid #ccd6e5}.hand button:disabled{opacity:.5}footer{text-align:center;color:#788394;padding:25px;font-size:.85rem}@media(max-width:650px){.app-header{padding:18px;align-items:flex-start}.form-grid,.deck-builder{grid-template-columns:1fr}.wide{grid-column:auto}.list-head{align-items:stretch;flex-direction:column}.list-head input{max-width:none}.battle-zones{flex-direction:column}}
 .energy-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}.energy-controls label{display:flex;flex-direction:column;gap:5px;min-width:140px}.energy-controls button{align-self:end}
@@ -64,7 +64,7 @@
           <label>弱点（相手のタイプ）<select id="card-weakness"><option value="">なし／未設定</option><option value="草">草</option><option value="炎">炎</option><option value="水">水</option><option value="雷">雷</option><option value="超">超</option><option value="闘">闘</option><option value="悪">悪</option><option value="鋼">鋼</option><option value="ドラゴン">ドラゴン</option><option value="無色">無色</option></select></label>
         </div>
         <label id="card-known-match-wrap" class="wide hidden">同じ名前の登録済みカード（収録違いなど）<select id="card-known-match"></select></label>
-        <p id="card-autofill-status" class="hint">カード名を入力すると、登録済みデータから分かっている情報を自動入力します。</p>
+        <p id="card-autofill-status" class="hint">日本語カード名で検索できます。カード一覧の日本語データ取得後、名前を入力すると登録済み情報を自動入力します。</p>
         <p class="hint">弱点を選ぶと、そのタイプのポケモンから受けるワザのダメージが＋20されます。</p>
         <details class="form-section"><summary>基本情報の詳細</summary><div class="form-grid section-grid">
           <label>レアリティ<input id="card-rarity" maxlength="30" placeholder="例：♦♦♦"></label>
@@ -119,10 +119,10 @@
       </form>
     </div>
     <div class="panel"><h3>カード画像の表示チェック</h3><p class="hint">登録カードの画像URLを実際に読み込み、表示可能・表示不可・画像情報なしに分類します。外部サーバーの一時的な不調でも表示不可になる場合があります。</p><div class="actions"><button id="audit-card-images">全カードの画像をチェック</button></div><p id="image-audit-status" class="hint">まだ画像チェックを実行していません。</p><div id="image-audit-summary" class="history-stats"></div></div>
-    <div class="panel"><div class="list-head"><h3>登録済みカード</h3><input id="card-search" placeholder="カード名・番号・パックで検索"></div>
+    <div class="panel"><div class="list-head"><h3>登録済みカード</h3><input id="card-search" placeholder="日本語カード名・番号・パックで検索"></div>
       <div class="form-grid card-filters"><label>効果対応状況<select id="card-implementation-filter"><option value="">すべて</option><option value="unreviewed">未確認</option><option value="partial">一部対応</option><option value="supported">対応済み</option><option value="unsupported">未対応</option></select></label><label>種類で絞り込み<select id="card-kind-filter"><option value="">すべて</option><option>ポケモン</option><option>グッズ</option><option>サポート</option><option>ポケモンのどうぐ</option><option>スタジアム</option></select></label><label>タイプで絞り込み<input id="card-type-filter" placeholder="例：雷"></label></div>
       <p id="card-count" class="hint"></p><div id="effect-coverage" class="history-stats"></div><div id="card-list" class="card-grid"></div></div>
-    <div class="panel"><h3>カードデータベース</h3><p class="hint">初回起動時にカード一覧を自動登録します。手動で一括登録する必要はありません。</p><p id="bulk-import-status" class="status" aria-live="polite">カード一覧を確認しています…</p><div class="actions"><button id="retry-auto-import" class="secondary" type="button">自動登録を再試行</button></div></div>
+    <div class="panel"><h3>カードデータベース</h3><p class="hint">初回起動時に日本語カード一覧を自動登録します。カード名・デッキ編集・対戦画面は日本語名を使用します。手動で一括登録する必要はありません。</p><p id="bulk-import-status" class="status" aria-live="polite">カード一覧を確認しています…</p><div class="actions"><button id="retry-auto-import" class="secondary" type="button">自動登録を再試行</button></div></div>
     <div class="panel"><h3>データのバックアップ</h3><div class="actions"><button id="export-json">カードデータを書き出す</button><label>読み込み方法<select id="import-mode"><option value="replace">置き換え</option><option value="merge">既存データに追加・更新</option></select></label><label class="file-button">JSONを読み込む<input id="import-json" type="file" accept=".json,application/json"></label></div><p class="hint">JSONは旧形式も読み込めます。「置き換え」は現在の登録を入れ替え、「追加・更新」はカード番号と名前またはIDが一致するカードを更新します。定期的に書き出してください。</p></div>
   </section>
 
@@ -130,7 +130,7 @@
     <div class="section-head"><div><h2>デッキ管理</h2><p>登録済みカードから20枚デッキを作成します。</p></div></div>
     <div class="panel">
       <label>デッキ名<input id="deck-name" value="新しいデッキ"></label>
-      <div class="deck-builder"><div><h3>カード一覧</h3><input id="deck-search" placeholder="カード名で検索"><div id="deck-card-list"></div></div><div><h3>デッキ内容 <span id="deck-total">0 / 20</span></h3><div id="deck-content"></div><div class="actions"><button id="save-deck">デッキを保存</button><button id="clear-deck" class="secondary">クリア</button></div></div></div>
+      <div class="deck-builder"><div><h3>カード一覧</h3><input id="deck-search" placeholder="日本語カード名で検索"><div id="deck-card-list"></div></div><div><h3>デッキ内容 <span id="deck-total">0 / 20</span></h3><div id="deck-content"></div><div class="actions"><button id="save-deck">デッキを保存</button><button id="clear-deck" class="secondary">クリア</button></div></div></div>
     </div>
     <div class="panel"><h3>保存済みデッキ</h3><div id="saved-decks"></div></div>
   </section>
@@ -520,7 +520,7 @@ $("card-name").addEventListener("input",()=>{
  const name=value("card-name").trim();
  if(lastAutoFillId&&name!==lastAutoFillName){clearCardForm();$("card-name").value=name;lastAutoFillId=null;lastAutoFillName="";}
  const matches=findKnownCardsByName(name);
- if(!matches.length){$("card-known-match-wrap").classList.add("hidden");$("card-known-match").innerHTML="";$("card-autofill-status").textContent=name?"一致する登録済みカードはまだ見つかりません。名前を確定するか、カード一覧の自動取得後にもう一度入力してください。":"カード名を入力すると、登録済みデータから分かっている情報を自動入力します。";return;}
+ if(!matches.length){$("card-known-match-wrap").classList.add("hidden");$("card-known-match").innerHTML="";$("card-autofill-status").textContent=name?"一致する登録済みカードはまだ見つかりません。名前を確定するか、カード一覧の自動取得後にもう一度入力してください。":"日本語カード名で検索できます。カード一覧の日本語データ取得後、名前を入力すると登録済み情報を自動入力します。";return;}
  fillKnownCard(matches[0]);showKnownCardChoices(matches,matches[0].id);
 });
 $("card-known-match").addEventListener("change",()=>{const c=cards.get(value("card-known-match"));if(!c)return;const matches=findKnownCardsByName(c.name);fillKnownCard(c);showKnownCardChoices(matches,c.id);});
@@ -545,20 +545,20 @@ async function autoRegisterPocketCards(){
  const status=$("bulk-import-status");
  const retry=$("retry-auto-import");
  if(retry)retry.disabled=true;
- status.textContent="カード一覧を取得しています（接続先を順番に確認します）…";
- // 公式READMEに記載されたnpm CDNを優先。GitHub Rawと別CDNを予備にする。
+ status.textContent="日本語カード一覧を取得しています（接続先を順番に確認します）…";
+ // 日本語ローカライズ済みカード一覧を優先。英語名だけの一覧へ誤って切り替えない。
+ // 同じカードDBの ja ロケールをCDNとGitHub Rawの両方から取得する。
  const sources=[
-  {label:"jsDelivr npm CDN（詳細データ）",url:"https://cdn.jsdelivr.net/npm/pokemon-tcg-pocket-database/dist/cards.extra.json"},
-  {label:"GitHub Raw（詳細データ）",url:"https://raw.githubusercontent.com/flibustier/pokemon-tcg-pocket-database/main/dist/cards.extra.json"},
-  {label:"jsDelivr npm CDN（基本データ）",url:"https://cdn.jsdelivr.net/npm/pokemon-tcg-pocket-database/dist/cards.json"},
-  {label:"jsDelivr GitHub CDN（詳細データ）",url:"https://cdn.jsdelivr.net/gh/flibustier/pokemon-tcg-pocket-database@main/dist/cards.extra.json"}
+  {label:"jsDelivr 日本語カードデータ",url:"https://cdn.jsdelivr.net/npm/pokemon-tcg-pocket-database/dist/cards.ja.json"},
+  {label:"GitHub Raw 日本語カードデータ",url:"https://raw.githubusercontent.com/flibustier/pokemon-tcg-pocket-database/main/dist/cards.ja.json"},
+  {label:"jsDelivr GitHub CDN 日本語カードデータ",url:"https://cdn.jsdelivr.net/gh/flibustier/pokemon-tcg-pocket-database@main/dist/cards.ja.json"}
  ];
  const failures=[];
  try{
   let raw=null,sourceLabel="";
   for(const source of sources){
    try{
-    status.textContent=`カード一覧を取得中：${source.label}…`;
+    status.textContent=`日本語カード一覧を取得中：${source.label}…`;
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),12000);
     let response;
@@ -578,11 +578,11 @@ async function autoRegisterPocketCards(){
    const detail=failures.join(" ／ ");
    throw new Error(isNetwork?`外部データに接続できませんでした。iPhoneでHTMLファイルを直接開いている場合、ブラウザの通信制限（CORS等）が原因のことがあります。HTTPS対応のWebサーバー上で開くか、時間をおいて再試行してください。詳細：${detail}`:`利用可能なカードデータを取得できませんでした。詳細：${detail}`);
   }
-  const incoming=raw.map(mapExternalPocketCard).filter(c=>c.name);
+  const incoming=raw.map(mapExternalPocketCard).filter(c=>c.name).map(c=>({...c,language:"ja"}));
   if(!incoming.length)throw new Error("取得データからカード名を読み取れませんでした。");
   const merged=[...cards.all()];let added=0,updated=0;
   for(const item of incoming){
-   let index=merged.findIndex(old=>old.number===item.number&&old.name===item.name);
+   let index=merged.findIndex(old=>old.number===item.number&&old.source==="pokemon-tcg-pocket-database");
    if(index<0)index=merged.findIndex(old=>old.name===item.name&&old.source==="pokemon-tcg-pocket-database");
    if(index>=0){
     const old=merged[index];
@@ -597,11 +597,11 @@ async function autoRegisterPocketCards(){
   }
   cards.replace(merged);
   renderCards();renderDeckBuilder();renderBattleSelect();
-  status.textContent=`自動登録できました（${sourceLabel}）：登録済み ${cards.all().length.toLocaleString()}枚／今回追加 ${added.toLocaleString()}枚・情報更新 ${updated.toLocaleString()}枚。`;
+  status.textContent=`日本語カードデータを取得しました（${sourceLabel}）：登録済み ${cards.all().length.toLocaleString()}枚／今回追加 ${added.toLocaleString()}枚・情報更新 ${updated.toLocaleString()}枚。`;
  }catch(err){
   const localFile=location.protocol==="file:";
   const help=localFile?"\n\nこのHTMLをiPhoneのファイルアプリ等から直接開いているため、Safariが外部データ通信を遮断している可能性が高いです。通信先を増やしても解決しない場合があります。HTTPSのWebサイトとして公開してから開く必要があります。":"";
-  status.textContent=`自動登録できませんでした。登録済みカードは保持されています。${err.message||"原因不明のエラー"}${help}`;
+  status.textContent=`日本語カードデータを取得できませんでした。登録済みカードは保持されています。${err.message||"原因不明のエラー"}${help}`;
  }finally{if(retry)retry.disabled=false;}
 }
 if($("retry-auto-import"))$("retry-auto-import").onclick=autoRegisterPocketCards;
