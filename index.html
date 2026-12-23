@@ -535,7 +535,7 @@ function classifyPocketCardKind(raw={}){
  const values=[raw.type,raw.supertype,raw.cardType,raw.card_type,raw.category,raw.subtype,raw.trainerType,raw.trainer_type,raw.trainerCategory,raw.trainer_category]
   .filter(v=>v!==undefined&&v!==null).map(v=>String(v).trim().toLowerCase().replace(/[ _-]+/g," "));
  const joined=values.join(" | ");
- if(values.some(v=>["pokemon","pokémon","ポケモン"].includes(v))||/\\bpokemon\\b|\\bpokémon\\b|ポケモン/.test(joined)&&!/tool|どうぐ/.test(joined))return "ポケモン";
+ if(values.some(v=>["pokemon","pokémon","ポケモン"].includes(v))||/pokemon|pokémon|ポケモン/.test(joined)&&!/tool|どうぐ/.test(joined))return "ポケモン";
  if(/supporter|support|サポート/.test(joined))return "サポート";
  if(/stadium|スタジアム/.test(joined))return "スタジアム";
  if(/pokemon tool|pokémon tool|tool|どうぐ/.test(joined))return "ポケモンのどうぐ";
