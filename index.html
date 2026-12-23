@@ -355,6 +355,13 @@ function useTrainerCards(engine,side){
  // Stadiums replace the opponent's stadium in the current engine model.
  const stadiumIdx=p.hand.findIndex(c=>c.kind==='スタジアム');
  if(stadiumIdx>=0&&!p.stadium){try{engine.useCard(stadiumIdx)}catch{}}
+ // 未確認・未対応のグッズ／サポートもCPUが使用し、効果を適用せずにトラッシュする。
+ for(let i=p.hand.length-1;i>=0;i--){
+  const c=p.hand[i];
+  if(!["グッズ","サポート"].includes(c.kind))continue;
+  if(!["unreviewed","unsupported",undefined,null,""].includes(c.implementationStatus))continue;
+  try{engine.useCard(i)}catch{}
+ }
 }
 function aiAction(engine,side){
  const p=engine.players[side];if(engine.winner!==null||engine.drawResult)return;
@@ -711,7 +718,7 @@ function renderBoard(){
  const abilityType=selectedAbility?.c.abilityType||"";
  $("ability-target").disabled=!(abilityType==="attach_energy_to_selected"||abilityType==="move_energy_to_selected");
  const selectedEffectId=value("effect-card");
- const effectCards=pNow.hand.map((c,i)=>({c,i})).filter(x=>/博士の研究|モンスターボール|ナツメ|アカギ|イリマ/.test(String(x.c.name||""))||x.c.kind==="ポケモンのどうぐ"||x.c.kind==="スタジアム");
+ const effectCards=pNow.hand.map((c,i)=>({c,i})).filter(x=>["グッズ","サポート","ポケモンのどうぐ","スタジアム"].includes(x.c.kind)||/博士の研究|モンスターボール|ナツメ|アカギ|イリマ/.test(String(x.c.name||"")));
  $("effect-card").innerHTML=effectCards.map(x=>`<option value="${x.i}">${esc(x.c.name)}</option>`).join("")||'<option value="">使用可能な効果カードなし</option>';
  if(effectCards.some(x=>String(x.i)===selectedEffectId))$("effect-card").value=selectedEffectId;
  const chosenEffect=effectCards.find(x=>String(x.i)===$("effect-card").value)||effectCards[0];
@@ -1198,6 +1205,8 @@ class BattleEngine{
   }else if(card.kind==="スタジアム"){
    takeFromHand();p.stadium=card;op.stadium=null;
    this.note(`プレイヤー${side+1}がスタジアム「${card.name}」を場に出しました`);
+  }else if(["unreviewed","unsupported",undefined,null,""].includes(card.implementationStatus)){
+   takeFromHand();this.note(`プレイヤー${side+1}が${card.name}を使用しました。効果は未確認・未実装のため適用せず、カードだけトラッシュしました`);
   }else{throw new Error("このカード効果はまだ実装されていません")}
   if(isSupport)this.supportUsedThisTurn=true;
   return true;
