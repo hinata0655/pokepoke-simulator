@@ -35,6 +35,19 @@
 @media(max-width:650px){.quick-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick-fields label:first-child{grid-column:1/-1}.section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section-grid .wide{grid-column:1/-1}}
 @media(max-width:360px){.quick-fields,.section-grid{grid-template-columns:1fr}.quick-fields label:first-child,.section-grid .wide{grid-column:auto}}
 
+
+/* Supabase account and cloud-sync UI */
+body.auth-locked .tabs,body.auth-locked main{display:none!important}
+.auth-shell{max-width:520px;margin:28px auto;padding:0 14px}
+.auth-card{background:#fff;border:1px solid #dce2eb;border-radius:14px;padding:20px;box-shadow:0 8px 28px #17243a12}
+.auth-card h2{margin:0 0 8px}.auth-card p{color:#687486;font-size:.92rem}
+.auth-fields{display:grid;gap:12px;margin:16px 0}.auth-fields label{display:grid;gap:5px;font-size:.9rem}
+.auth-actions{display:flex;gap:8px;flex-wrap:wrap}.auth-status{min-height:1.4em;color:#355b87;font-size:.9rem;overflow-wrap:anywhere}
+.auth-account{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(14px,calc((100% - 1100px)/2));background:#eaf0f8}
+.auth-account strong{overflow-wrap:anywhere}.auth-account .spacer{flex:1}
+.auth-secondary{background:#e9edf4;color:#27364d}
+@media(max-width:560px){.auth-shell{margin:14px auto}.auth-card{padding:16px}}
+
 </style>
 </head>
 <body>
@@ -42,6 +55,32 @@
   <div><h1>ポケポケ対戦シミュレーター</h1><p>カード管理・デッキ構築・対戦をまとめる統合版</p></div>
   <span class="version">開発版 3.14</span>
 </header>
+
+<section id="auth-shell" class="auth-shell" aria-labelledby="auth-title">
+ <div class="auth-card">
+  <h2 id="auth-title">シミュレーターにログイン</h2>
+  <p>アカウントを使うと、デッキや対戦履歴を端末間で同期できます。</p>
+  <form id="auth-form">
+   <div class="auth-fields">
+    <label>メールアドレス<input id="auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com"></label>
+    <label>パスワード<input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="8文字以上"></label>
+   </div>
+   <div class="auth-actions">
+    <button id="auth-submit" type="submit">ログイン</button>
+    <button id="auth-signup" class="auth-secondary" type="button">新規登録</button>
+    <button id="auth-reset" class="auth-secondary" type="button">パスワード再設定</button>
+   </div>
+  </form>
+  <p id="auth-status" class="auth-status" role="status" aria-live="polite">認証サービスの接続を確認しています…</p>
+  <p class="hint">パスワードはこのアプリには保存されません。</p>
+ </div>
+</section>
+<div id="auth-account" class="auth-account">
+ <strong id="auth-user-email"></strong><span class="spacer"></span>
+ <span id="sync-status" class="hint">同期準備中</span>
+ <button id="auth-logout" class="auth-secondary" type="button">ログアウト</button>
+</div>
+
 <nav class="tabs" aria-label="メインメニュー">
   <button class="tab active" data-view="cards">カード管理</button>
   <button class="tab" data-view="decks">デッキ管理</button>
@@ -1230,4 +1269,9 @@ exports.BattleEngine=BattleEngine;
 function __require(name){if(__cache[name])return __cache[name].exports;const m={exports:{}};__cache[name]=m;if(!__mods[name])throw new Error("Module not found: "+name);__mods[name](m,m.exports,__require);return m.exports;}
 __require("app.js");
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script src="./auth.js"></script>
+
 </body></html>
