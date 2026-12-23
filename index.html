@@ -356,13 +356,7 @@ function useTrainerCards(engine,side){
  // Stadiums replace the opponent's stadium in the current engine model.
  const stadiumIdx=p.hand.findIndex(c=>c.kind==='スタジアム');
  if(stadiumIdx>=0&&!p.stadium){try{engine.useCard(stadiumIdx)}catch{}}
- // 未確認・未対応のグッズ／サポートもCPUが使用し、効果を適用せずにトラッシュする。
- for(let i=p.hand.length-1;i>=0;i--){
-  const c=p.hand[i];
-  if(!["グッズ","サポート"].includes(c.kind))continue;
-  if(!["unreviewed","unsupported",undefined,null,""].includes(c.implementationStatus))continue;
-  try{engine.useCard(i)}catch{}
- }
+ // 効果が未実装のカードは、CPUも使用せず手札に保持する。
 }
 function aiAction(engine,side){
  const p=engine.players[side];if(engine.winner!==null||engine.drawResult)return;
@@ -556,10 +550,12 @@ function mapExternalPocketCard(raw){
  const sourceCategory=[raw.supertype,raw.type,raw.category,raw.subtype,raw.trainerType,raw.cardType].filter(Boolean).join(" / ");
  const stage=raw.stage==="basic"||raw.stage===0?"basic":Number(raw.stage)===1?"stage1":Number(raw.stage)>=2?"stage2":"none";
  const rawAttacks=Array.isArray(raw.attacks)?raw.attacks:(raw.attack?[raw.attack]:[]);
- const attacks=rawAttacks.slice(0,2).map(a=>{const costs=Array.isArray(a.costTypes)?a.costTypes:(Array.isArray(a.cost)?a.cost:[]);const costTypes=costs.map(x=>pocketTypeMap[String(x).toLowerCase()]||String(x));const cost=Number(a.energyCost??a.costCount??(Array.isArray(a.cost)?a.cost.length:a.cost??0));return {name:a.name||a.title||"",cost,costTypes,damage:Number.parseInt(String(a.damage??a.power??0).replace(/[^0-9]/g,""),10)||0,discard:Number(a.discard||a.energyDiscard||0),bonusDamage:Number(a.bonusDamage||0),effectType:a.effectType||""}}).filter(a=>a.name);
+ const attacks=rawAttacks.slice(0,2).map(a=>{const costs=Array.isArray(a.costTypes)?a.costTypes:(Array.isArray(a.cost)?a.cost:[]);const costTypes=costs.map(x=>pocketTypeMap[String(x).toLowerCase()]||String(x));const cost=Number(a.energyCost??a.costCount??(Array.isArray(a.cost)?a.cost.length:a.cost??0));return {name:a.name||a.title||"",cost,costTypes,damage:Number.parseInt(String(a.damage??a.power??0).replace(/[^0-9]/g,""),10)||0,discard:Number(a.discard||a.energyDiscard||0),bonusDamage:Number(a.bonusDamage||0),effectType:a.effectType||"",effectText:String(a.effect||a.description||a.text||"")}}).filter(a=>a.name);
  const ability=raw.ability&&typeof raw.ability==="object"?raw.ability:{};
  const effect=raw.effect||raw.description||raw.text||"";
- return {name:raw.name||"",number:`${raw.set||""}-${String(raw.number??"").padStart(3,"0")}`,rarity:raw.rarity||"",expansion:raw.set||"",kind,sourceCategory,sourceSubtype:String(raw.subtype||raw.trainerType||raw.category||""),stage:pokemon?stage:"none",evolvesFrom:raw.evolvesFrom||"",type:pocketTypeMap[String(raw.element||raw.energyType||"").toLowerCase()]||String(raw.element||raw.energyType||""),hp:Number(raw.health||raw.hp||0),weakness:pocketTypeMap[String(raw.weakness||"").toLowerCase()]||String(raw.weakness||""),retreat:Number(raw.retreatCost??raw.retreat??0),attacks,effect,officialText:effect,abilityName:ability.name||raw.abilityName||"",abilityType:raw.abilityType||"",implementationStatus:"unreviewed",implementationNote:"自動取得データ。ワザの基本情報・公式テキストを取得した段階です。追加効果・特性・トレーナーズ効果の対戦処理は個別確認が必要なため、未確認として扱います。",image:"",source:"pokemon-tcg-pocket-database",sourceImage:raw.image||"",packs:raw.packs||[]};
+ const abilityEffectText=String(ability.effect||ability.description||raw.abilityEffect||"");
+ const registeredEffectText=[effect,...attacks.map(a=>a.effectText),abilityEffectText].filter(Boolean).join("\n");
+ return {name:raw.name||"",number:`${raw.set||""}-${String(raw.number??"").padStart(3,"0")}`,rarity:raw.rarity||"",expansion:raw.set||"",kind,sourceCategory,sourceSubtype:String(raw.subtype||raw.trainerType||raw.category||""),stage:pokemon?stage:"none",evolvesFrom:raw.evolvesFrom||"",type:pocketTypeMap[String(raw.element||raw.energyType||"").toLowerCase()]||String(raw.element||raw.energyType||""),hp:Number(raw.health||raw.hp||0),weakness:pocketTypeMap[String(raw.weakness||"").toLowerCase()]||String(raw.weakness||""),retreat:Number(raw.retreatCost??raw.retreat??0),attacks,effect,officialText:registeredEffectText,abilityName:ability.name||raw.abilityName||"",abilityEffectText,abilityType:raw.abilityType||"",implementationStatus:"unreviewed",implementationNote:"自動取得データ。ワザ・特性の効果テキストを登録した段階です。効果処理は未検証のため、対戦対応済みとは扱いません。",image:"",source:"pokemon-tcg-pocket-database",sourceImage:raw.image||"",packs:raw.packs||[]};
 }
 async function autoRegisterPocketCards(){
  const status=$("bulk-import-status");
@@ -849,7 +845,7 @@ class CardDatabase {
       ...a,name:String(a.name||"").trim(),cost:Math.max(0,Number(a.cost)||0),
       costTypes:Array.isArray(a.costTypes)?a.costTypes.map(String):[],
       damage:Math.max(0,Number(a.damage)||0),discard:Math.max(0,Number(a.discard)||0),
-      bonusDamage:Math.max(0,Number(a.bonusDamage)||0),effectType:String(a.effectType||"")
+      bonusDamage:Math.max(0,Number(a.bonusDamage)||0),effectType:String(a.effectType||""),effectText:String(a.effectText||a.effect||"")
     })).filter(a=>a.name):[];
     c.image=typeof c.image==="string"?c.image:"";
     c.implementationStatus=["unreviewed","partial","supported","unsupported"].includes(c.implementationStatus)?c.implementationStatus:((c.attacks?.length||c.attack||c.abilityType||c.effectType||c.evolutionEffectType)?"partial":"unreviewed");
@@ -1198,6 +1194,7 @@ class BattleEngine{
    if(!eligible.length)throw new Error("手札に戻せるダメージを受けた無色ポケモンがいません");const chosen=eligible.find(x=>x.slot===targetSlot);if(!chosen)throw new Error("対象の無色ポケモンを選んでください");
    takeFromHand();p.hand.push(chosen.c);const key=chosen.c._battleId;if(key)delete p.attachedEnergy[key];if(chosen.slot==="active")p.active=p.bench.shift()||null;else p.bench.splice(Number(chosen.slot.slice(6)),1);this.note(`プレイヤー${side+1}がイリマを使用し、${chosen.c.name}を手札に戻しました`);
   }else if(card.kind==="ポケモンのどうぐ"){
+   if(!["tool_reduce_20","tool_damage_plus_30"].includes(card.effectType))throw new Error(`${card.name}の効果は未実装のため、対戦では使用できません`);
    if(!targetSlot)throw new Error("どうぐを付けるポケモンを選んでください");
    const target=this.getPokemon(side,targetSlot);if(!target)throw new Error("対象のポケモンがいません");
    if(target.toolName)throw new Error("このポケモンには既にどうぐが付いています");
@@ -1206,11 +1203,10 @@ class BattleEngine{
    if(card.effectType==="tool_damage_plus_30")target.toolDamageBonus=30;
    this.note(`プレイヤー${side+1}が${card.name}を${target.name}に付けました`);
   }else if(card.kind==="スタジアム"){
+   if(card.effectType!=="stadium_heal_water_20")throw new Error(`${card.name}の効果は未実装のため、対戦では使用できません`);
    takeFromHand();p.stadium=card;op.stadium=null;
    this.note(`プレイヤー${side+1}がスタジアム「${card.name}」を場に出しました`);
-  }else if(["unreviewed","unsupported",undefined,null,""].includes(card.implementationStatus)){
-   takeFromHand();this.note(`プレイヤー${side+1}が${card.name}を使用しました。効果は未確認・未実装のため適用せず、カードだけトラッシュしました`);
-  }else{throw new Error("このカード効果はまだ実装されていません")}
+  }else{throw new Error(`${card.name}の効果は未実装のため、カードは使用できません`)}
   if(isSupport)this.supportUsedThisTurn=true;
   return true;
  }
