@@ -1051,7 +1051,7 @@ class BattleEngine{
   if(energy.length<cost||discard>energy.length)return false;
   const required=Array.from({length:cost},(_,i)=>Array.isArray(a.costTypes)&&a.costTypes[i]?a.costTypes[i]:(p.active.type||""));
   const pool=[...energy];
-  for(const type of required){let i=type&&type!=="無色"?pool.indexOf(type):0;if(i<0)return false;pool.splice(i,1)}
+  for(const type of required){const i=type&&type!=="無色"?pool.indexOf(type):(pool.length?0:-1);if(i<0)return false;pool.splice(i,1)}
   return true;
  }
  attack(attackIndex=0,effectTargetSlot=""){
@@ -1062,7 +1062,7 @@ class BattleEngine{
   const energyKey=source._battleId,energy=attacker.attachedEnergy[energyKey]||[];
   const cost=Math.max(0,Number(atk.cost||0)),required=Array.from({length:cost},(_,i)=>Array.isArray(atk.costTypes)&&atk.costTypes[i]?atk.costTypes[i]:(source.type||""));
   const selected=[];
-  for(const type of required){let i=type&&type!=="無色"?energy.indexOf(type):0;if(i<0)throw new Error("必要なエネルギーが不足しています");selected.push(energy.splice(i,1)[0])}
+  for(const type of required){const i=type&&type!=="無色"?energy.indexOf(type):(energy.length?0:-1);if(i<0)throw new Error("必要なエネルギーが不足しています");selected.push(energy.splice(i,1)[0])}
   const discard=Math.max(0,Number(atk.discard||0));
   for(let i=0;i<discard;i++){if(!energy.length)throw new Error("トラッシュするエネルギーが不足しています");energy.pop()}
   attacker.attachedEnergy[energyKey]=energy;
