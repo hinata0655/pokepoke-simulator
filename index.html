@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokepoke Battle Simulator v3.15</title>
+  <style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#202733;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.app-header{padding:22px max(18px,calc((100% - 1100px)/2));background:#243b61;color:white;display:flex;justify-content:space-between;align-items:center;gap:16px}.app-header h1{font-size:1.45rem;margin:0}.app-header p{margin:5px 0 0;color:#d4deef}.version{font-size:.8rem;background:#ffffff20;padding:6px 10px;border-radius:20px}.tabs{display:flex;gap:6px;padding:10px max(12px,calc((100% - 1100px)/2));background:#fff;border-bottom:1px solid #dce2eb;position:sticky;top:0;z-index:3}.tabs button{background:transparent;color:#35435a;border-radius:8px}.tabs button.active{background:#e7eef9;color:#1d477e;font-weight:700}main{max-width:1100px;margin:20px auto;padding:0 14px}.view{display:none}.view.active{display:block}.section-head{margin:18px 0}.section-head h2{margin:0}.section-head p,.hint{color:#687486;font-size:.9rem}.panel{background:#fff;border:1px solid #dce2eb;border-radius:13px;padding:16px;margin:14px 0}.panel h3{margin:0 0 12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid label{display:flex;flex-direction:column;gap:5px;font-size:.9rem}.wide{grid-column:1/-1}input,select,textarea{font:inherit;border:1px solid #cbd3df;border-radius:8px;padding:9px;background:#fff;min-width:0}button,.file-button{font:inherit;border:0;border-radius:8px;padding:10px 13px;background:#28466f;color:#fff;cursor:pointer;display:inline-block}button.secondary,.file-button{background:#e9edf4;color:#27364d}.file-button input{display:none}.form-actions,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.list-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.list-head input{max-width:260px}.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.entry{border:1px solid #d5dce7;border-radius:10px;padding:10px;min-width:0}.entry img{width:100%;height:120px;object-fit:contain;background:#f7f8fb;border-radius:7px}.entry h4{margin:8px 0 4px}.entry small{display:block;color:#687486}.entry .actions{margin-top:8px}.entry button{font-size:.83rem;padding:7px 9px}.deck-builder{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:15px}.deck-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #edf0f4}.deck-row button{padding:5px 9px}.hidden{display:none!important}.status{font-weight:700;color:#1d477e}.battle-player{border:1px solid #dce2eb;border-radius:10px;padding:12px;margin:10px 0}.battle-zones{display:flex;gap:10px}.zone{flex:1;background:#f5f7fa;border:1px dashed #aab6c7;border-radius:9px;padding:10px;min-height:65px}.hand{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.hand button{background:#edf2fa;color:#27364d;border:1px solid #ccd6e5}.hand button:disabled{opacity:.5}footer{text-align:center;color:#788394;padding:25px;font-size:.85rem}@media(max-width:650px){.app-header{padding:18px;align-items:flex-start}.form-grid,.deck-builder{grid-template-columns:1fr}.wide{grid-column:auto}.list-head{align-items:stretch;flex-direction:column}.list-head input{max-width:none}.battle-zones{flex-direction:column}}
+.energy-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}.energy-controls label{display:flex;flex-direction:column;gap:5px;min-width:140px}.energy-controls button{align-self:end}
+
+.history-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.history-stats b{background:var(--panel,#f4f4f4);padding:12px;border-radius:8px}.history-entry{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ddd}.history-entry small{display:block;margin-top:4px;color:#666}.history-entry .actions{display:flex;gap:6px;flex-wrap:wrap}@media(max-width:600px){.history-entry{align-items:flex-start;flex-direction:column}}
+.card-filters{margin:12px 0}.card-filters label{max-width:420px}.entry small{overflow-wrap:anywhere}
+
+.battle-log{max-height:260px;overflow:auto;padding-left:1.5rem;font-size:.9rem}.battle-log li{margin:.25rem 0;padding:.15rem 0;border-bottom:1px solid var(--border,#ddd)}
+
+.chart-panel{border:1px solid #dce2eb;border-radius:10px;padding:12px;margin:10px 0 18px}.chart-row{display:grid;grid-template-columns:90px 1fr 58px;gap:9px;align-items:center;margin:9px 0;font-size:.9rem}.chart-track{height:13px;background:#edf0f5;border-radius:20px;overflow:hidden}.chart-track i{display:block;height:100%;background:#527db5;border-radius:20px}.turn-chart{height:170px;display:flex;align-items:stretch;gap:5px;padding:12px 4px 0;border-bottom:1px solid #9aa6b5;overflow-x:auto}.turn-bar{min-width:25px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.turn-bar i{display:block;width:70%;min-height:2px;background:#6b91c3;border-radius:4px 4px 0 0}.turn-bar small{font-size:.7rem;color:#687486}.turn-bar b{font-size:.7rem}.table-scroll{overflow-x:auto}.compare-table{border-collapse:collapse;width:100%;font-size:.85rem}.compare-table th,.compare-table td{padding:8px;border-bottom:1px solid #dce2eb;text-align:left;white-space:nowrap}.compare-table th{background:#f3f5f9}.history-entry input[type=checkbox]{width:auto;margin-right:6px}
+.card-art{display:block;width:100%;height:auto;max-height:245px;object-fit:contain;background:#f7f8fb;border-radius:7px;margin:0 auto 8px}.deck-card-label{display:flex;align-items:center;gap:8px;min-width:0}.deck-card-art{width:42px;height:58px;object-fit:contain;flex:none;border-radius:4px;background:#f2f4f7}.battle-card-art{display:block;width:105px;max-height:150px;object-fit:contain;margin:6px auto;border-radius:7px}.battle-card-art-inline{width:35px;height:49px;object-fit:contain;vertical-align:middle;margin:0 5px;border-radius:3px}
+
+.image-audit-ok{color:#187044!important;font-weight:700}.image-audit-broken{color:#b42318!important;font-weight:700}.image-audit-missing{color:#8a5a00!important;font-weight:700}
+
+
+/* カード登録フォームを短く・入力しやすく */
+.compact-card-form{display:block}
+.quick-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin-bottom:10px;align-items:end}
+.quick-fields label,.section-grid label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;min-width:0}
+.quick-fields label:first-child{grid-column:auto}
+.compact-card-form input,.compact-card-form select,.compact-card-form textarea{width:100%;min-width:0;padding:8px;font-size:.92rem}
+.quick-fields input,.quick-fields select{height:38px}
+.form-section{border:1px solid #dce2eb;border-radius:9px;margin:7px 0;background:#fbfcfe}
+.form-section summary{cursor:pointer;padding:9px 12px;font-weight:650;color:#29466e;list-style-position:inside;font-size:.9rem}
+.form-section[open] summary{border-bottom:1px solid #e5eaf1}
+.section-grid{padding:10px;gap:8px}
+.section-grid h4{margin:2px 0 0;font-size:.9rem}
+.compact-card-form .form-actions{margin-top:10px}
+@media(max-width:650px){.quick-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick-fields label:first-child{grid-column:1/-1}.section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section-grid .wide{grid-column:1/-1}}
+@media(max-width:360px){.quick-fields,.section-grid{grid-template-columns:1fr}.quick-fields label:first-child,.section-grid .wide{grid-column:auto}}
+
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div><h1>Pokepoke Battle Simulator</h1><p>カード管理・デッキ構築・CPU対CPUシミュレーション</p></div>
+  <span class="version">Development v3.15</span>
+</header>
+<nav class="tabs" aria-label="メインメニュー">
+  <button class="tab active" data-view="cards">カード管理</button>
+  <button class="tab" data-view="decks">デッキ管理</button>
+  <button class="tab" data-view="battle">対戦準備</button>
+  <button class="tab" data-view="history">対戦履歴</button>
+</nav>
+<main>
+  <section id="view-cards" class="view active">
+    <div class="section-head"><div><h2>カードデータベース</h2><p>カードを登録すると、デッキ構築画面でも共通して利用できます。</p></div></div>
+    <div class="panel">
+      <h3>カード登録・編集</h3>
+      <form id="card-form" class="form-grid compact-card-form">
+        <input type="hidden" id="card-id">
+        <div class="quick-fields">
+          <label>カード名<input id="card-name" required maxlength="80" placeholder="例：ピカチュウex" autocomplete="off"></label>
+          <label>カード番号<input id="card-number" maxlength="40" placeholder="例：C1-050"></label>
+          <label>種類<select id="card-kind"><option>ポケモン</option><option>グッズ</option><option>サポート</option><option>ポケモンのどうぐ</option><option>スタジアム</option></select></label>
+          <label>タイプ<input id="card-type" placeholder="例：雷・水・無色"></label>
+          <label>HP<input id="card-hp" type="number" min="0" max="999"></label>
+          <label>弱点（相手のタイプ）<select id="card-weakness"><option value="">なし／未設定</option><option value="草">草</option><option value="炎">炎</option><option value="水">水</option><option value="雷">雷</option><option value="超">超</option><option value="闘">闘</option><option value="悪">悪</option><option value="鋼">鋼</option><option value="ドラゴン">ドラゴン</option><option value="無色">無色</option></select></label>
+        </div>
+        <label id="card-known-match-wrap" class="wide hidden">同じ名前の登録済みカード（収録違いなど）<select id="card-known-match"></select></label>
+        <p id="card-autofill-status" class="hint">日本語カード名で検索できます。カード一覧の日本語データ取得後、名前を入力すると登録済み情報を自動入力します。</p>
+        <p class="hint">弱点を選ぶと、そのタイプのポケモンから受けるワザのダメージが＋20されます。</p>
+        <details class="form-section"><summary>基本情報の詳細</summary><div class="form-grid section-grid">
+          <label>レアリティ<input id="card-rarity" maxlength="30" placeholder="例：♦♦♦"></label>
+<label>収録パック・シリーズ<input id="card-expansion" maxlength="80"></label>
+<label>イラストレーター<input id="card-illustrator" maxlength="80"></label>
+<label>進化段階<select id="card-stage"><option value="basic">たね</option><option value="stage1">1進化</option><option value="stage2">2進化</option><option value="none">該当なし</option></select></label>
+<label>進化元カード名<input id="card-evolves-from" placeholder="例：パモ"></label>
+<label>にげるエネルギー<input id="card-retreat" type="number" min="0" max="5" value="0"></label>
+        </div></details>
+        <details class="form-section"><summary>ワザの情報（必要な場合）</summary><div class="form-grid section-grid">
+          <h4 class="wide">ワザ1</h4>
+          <label class="wide">ワザ名<input id="attack-name"></label>
+<label>必要エネルギー数<input id="attack-cost" type="number" min="0" max="10" value="0"></label>
+<label>必要エネルギータイプ（例：雷,無色）<input id="attack-cost-types" placeholder="空欄ならポケモンのタイプ"></label>
+<label>ダメージ<input id="attack-damage" type="number" min="0" max="999" value="0"></label>
+<label>使用後にトラッシュするエネルギー数<input id="attack-discard" type="number" min="0" max="10" value="0"></label>
+<label>追加ダメージ<input id="attack-bonus" type="number" min="0" max="999" value="0"></label>
+<label>ワザの追加効果<select id="attack-effect"><option value="">なし</option><option value="damage_bench_20">相手ベンチ1匹に20ダメージ</option><option value="poison">相手バトル場をどくにする</option><option value="burn">相手バトル場をやけどにする</option><option value="sleep">相手バトル場をねむりにする</option><option value="paralysis">相手バトル場をマヒにする</option><option value="heal_self_20">このポケモンを20回復</option><option value="heal_all_own_20">自分のポケモン全員を20回復</option><option value="self_damage_20">自分に20ダメージ</option><option value="draw_1">山札から1枚引く</option><option value="damage_opponent_active_20">相手バトル場に追加で20ダメージ</option></select></label>
+          <h4 class="wide">ワザ2（任意）</h4>
+          <label class="wide">ワザ名<input id="attack2-name"></label>
+<label>必要エネルギー数<input id="attack2-cost" type="number" min="0" max="10" value="0"></label>
+<label>必要エネルギータイプ（例：水,無色）<input id="attack2-cost-types" placeholder="空欄ならポケモンのタイプ"></label>
+<label>ダメージ<input id="attack2-damage" type="number" min="0" max="999" value="0"></label>
+<label>使用後にトラッシュするエネルギー数<input id="attack2-discard" type="number" min="0" max="10" value="0"></label>
+<label>追加ダメージ<input id="attack2-bonus" type="number" min="0" max="999" value="0"></label>
+<label>ワザの追加効果<select id="attack2-effect"><option value="">なし</option><option value="damage_bench_20">相手ベンチ1匹に20ダメージ</option><option value="poison">相手バトル場をどくにする</option><option value="burn">相手バトル場をやけどにする</option><option value="sleep">相手バトル場をねむりにする</option><option value="paralysis">相手バトル場をマヒにする</option><option value="heal_self_20">このポケモンを20回復</option><option value="heal_all_own_20">自分のポケモン全員を20回復</option><option value="self_damage_20">自分に20ダメージ</option><option value="draw_1">山札から1枚引く</option><option value="damage_opponent_active_20">相手バトル場に追加で20ダメージ</option></select></label>
+        </div></details>
+        <details class="form-section"><summary>特性（任意）</summary><div class="form-grid section-grid"><label>特性名<input id="ability-name" placeholder="例：でんきづくり"></label>
+<label>特性の処理<select id="ability-type"><option value="">未設定／未対応</option><option value="attach_lightning_to_active">雷エネルギーをバトル場に1個付ける</option>
+          <option value="attach_water_to_active">水エネルギーをバトル場に1個付ける</option>
+          <option value="attach_fire_to_active">炎エネルギーをバトル場に1個付ける</option>
+          <option value="attach_grass_to_active">草エネルギーをバトル場に1個付ける</option>
+          <option value="attach_psychic_to_active">超エネルギーをバトル場に1個付ける</option>
+          <option value="attach_fighting_to_active">闘エネルギーをバトル場に1個付ける</option>
+          <option value="attach_metal_to_active">鋼エネルギーをバトル場に1個付ける</option>
+          <option value="attach_darkness_to_active">悪エネルギーをバトル場に1個付ける</option>
+          <option value="draw_1">山札から1枚引く</option>
+          <option value="draw_2">山札から2枚引く</option>
+          <option value="heal_active_20">自分のバトル場を20回復</option>
+          <option value="heal_self_20">この特性を持つポケモンを20回復</option>
+          <option value="damage_opponent_active_20">相手のバトル場に20ダメージ</option><option value="attach_energy_to_selected">選んだ自分のポケモンに指定エネルギーを1個付ける</option><option value="move_energy_to_selected">このポケモンのエネルギー1個を選んだ自分のポケモンに移す</option></select></label>
+<label>特性で使うエネルギータイプ<select id="ability-energy-type"><option>雷</option><option>水</option><option>炎</option><option>草</option><option>超</option><option>闘</option><option>鋼</option><option>悪</option></select></label></div></details>
+        <details class="form-section"><summary>カード効果・進化時効果（任意）</summary><div class="form-grid section-grid"><label>どうぐ／スタジアム効果<select id="card-effect-type"><option value="">未設定</option><option value="tool_reduce_20">どうぐ：受けるワザのダメージ−20</option><option value="tool_damage_plus_30">どうぐ：ワザのダメージ＋30</option><option value="stadium_heal_water_20">スタジアム：水エネルギー付きのポケモンをターン終了時20回復</option></select></label>
+<label>進化時効果<select id="evolution-effect-type"><option value="">なし</option><option value="evolve_draw_1">進化時に1枚引く</option><option value="evolve_heal_20">進化時に20回復</option></select></label>
+<label class="wide">カード効果・公式テキスト<textarea id="card-effect" rows="4" placeholder="カードに記載されている効果や補足を入力"></textarea></label></div></details>
+        <details class="form-section"><summary>実装状況・画像</summary><div class="form-grid section-grid">
+          <label>対戦エンジン対応状況<select id="implementation-status"><option value="unreviewed">未確認</option><option value="partial">一部対応</option><option value="supported">対応済み</option><option value="unsupported">未対応</option></select></label>
+<label class="wide">実装メモ<textarea id="implementation-note" rows="2" placeholder="未対応の条件・対象選択・処理順など"></textarea></label>
+          
+        </div></details>
+        <div class="wide form-actions"><button type="submit">保存</button><button type="button" id="card-clear" class="secondary">入力をクリア</button></div>
+      </form>
+    </div>
+    <div class="panel"><h3>カード画像の表示チェック</h3><p class="hint">登録カードの画像URLを実際に読み込み、表示可能・表示不可・画像情報なしに分類します。外部サーバーの一時的な不調でも表示不可になる場合があります。</p><div class="actions"><button id="audit-card-images">全カードの画像をチェック</button></div><p id="image-audit-status" class="hint">まだ画像チェックを実行していません。</p><div id="image-audit-summary" class="history-stats"></div></div>
+    <div class="panel"><div class="list-head"><h3>登録済みカード</h3><input id="card-search" placeholder="日本語カード名・番号・パックで検索"></div>
+      <div class="form-grid card-filters"><label>効果対応状況<select id="card-implementation-filter"><option value="">すべて</option><option value="unreviewed">未確認</option><option value="partial">一部対応</option><option value="supported">対応済み</option><option value="unsupported">未対応</option></select></label><label>種類で絞り込み<select id="card-kind-filter"><option value="">すべて</option><option>ポケモン</option><option>グッズ</option><option>サポート</option><option>ポケモンのどうぐ</option><option>スタジアム</option></select></label><label>タイプで絞り込み<input id="card-type-filter" placeholder="例：雷"></label></div>
+      <p id="card-count" class="hint"></p><div id="effect-coverage" class="history-stats"></div><div id="card-list" class="card-grid"></div></div>
+    <div class="panel"><h3>カードデータベース</h3><p class="hint">初回起動時に日本語カード一覧を自動登録します。カード名・デッキ編集・対戦画面は日本語名を使用します。手動で一括登録する必要はありません。</p><p id="bulk-import-status" class="status" aria-live="polite">カード一覧を確認しています…</p><div class="actions"><button id="retry-auto-import" class="secondary" type="button">自動登録を再試行</button></div></div>
+    <div class="panel"><h3>データのバックアップ</h3><div class="actions"><button id="export-json">カードデータを書き出す</button><label>読み込み方法<select id="import-mode"><option value="replace">置き換え</option><option value="merge">既存データに追加・更新</option></select></label><label class="file-button">JSONを読み込む<input id="import-json" type="file" accept=".json,application/json"></label></div><p class="hint">JSONは旧形式も読み込めます。「置き換え」は現在の登録を入れ替え、「追加・更新」はカード番号と名前またはIDが一致するカードを更新します。定期的に書き出してください。</p></div>
+  </section>
+
+  <section id="view-decks" class="view">
+    <div class="section-head"><div><h2>デッキ管理</h2><p>登録済みカードから20枚デッキを作成します。</p></div></div>
+    <div class="panel">
+      <label>デッキ名<input id="deck-name" value="新しいデッキ"></label>
+      <div class="deck-builder"><div><h3>カード一覧</h3><input id="deck-search" placeholder="日本語カード名で検索"><div id="deck-card-list"></div></div><div><h3>デッキ内容 <span id="deck-total">0 / 20</span></h3><div id="deck-content"></div><div class="actions"><button id="save-deck">デッキを保存</button><button id="clear-deck" class="secondary">クリア</button></div></div></div>
+    </div>
+    <div class="panel"><h3>保存済みデッキ</h3><div id="saved-decks"></div></div>
+  </section>
+
+  <section id="view-battle" class="view">
+    <div class="section-head"><div><h2>対戦準備</h2><p>保存したデッキを選んで対戦セットアップを開始します。</p></div></div>
+    <div class="panel">
+      <div class="form-grid">
+        <label>CPU A のデッキ<select id="battle-deck-1"></select></label>
+        <label>CPU B のデッキ<select id="battle-deck-2"></select></label>
+        <label>先攻・後攻<select id="battle-order"><option value="coin">擬似コイントス</option><option value="0">プレイヤー1が先攻</option><option value="1">プレイヤー2が先攻</option></select></label>
+      </div>
+      <button id="start-battle" hidden>手動対戦を準備する</button>
+    </div>
+    <div class="panel" id="auto-panel">
+      <h3>CPU vs CPU Simulation</h3>
+      <p class="hint">CPU A と CPU B が自動で対戦します。各対戦は登録カードの効果対応範囲内で進行します。</p>
+      <div class="form-grid">
+        <label>対戦回数（1〜10,000）<input id="auto-count" type="number" min="1" max="10000" value="100"></label>
+        <label>先攻・後攻<select id="auto-order"><option value="coin">毎回ランダム</option><option value="0">CPU A が先攻</option><option value="1">CPU B が先攻</option></select></label>
+      </div>
+      <div class="actions"><button id="auto-start">自動対戦を開始</button><button id="auto-cancel" class="secondary" disabled>途中キャンセル</button></div>
+      <div id="auto-progress" class="status">待機中</div><div id="auto-result"></div>
+    </div>
+    <div id="battle-area" class="panel hidden" hidden>
+      <div id="battle-status" class="status"></div>
+      <div id="battle-setup"></div>
+      <div id="battle-board"></div>
+      <div class="panel"><h3>手札からベンチに出す</h3><p class="hint">自分の番にドローした後、手札のたねポケモンをベンチに出せます（ベンチ最大3匹）。</p><div class="form-grid"><label>出すポケモン<select id="hand-bench-card"></select></label></div><button id="play-basic-bench" class="secondary">選択したたねポケモンをベンチに出す</button></div>
+      <div class="panel"><h3>進化</h3><div class="form-grid"><label>手札の進化カード<select id="evolve-card"></select></label><label>進化させるポケモン<select id="evolve-target"></select></label></div><button id="battle-evolve" class="secondary">選択したポケモンを進化</button></div>
+      <div class="panel"><h3>カード効果</h3><p class="hint">対応カードを手札から選んで使用します。サポートは1ターンに1枚までです。</p><div class="form-grid"><label>使用するカード<select id="effect-card"></select></label><label>対象<select id="effect-target"></select></label></div><button id="battle-use-card" class="secondary">カードを使う</button></div>
+      <div class="panel"><h3>特性</h3><p class="hint">場のポケモンの特性を選んで使用します。特性ごとの使用制限があります。</p><div class="form-grid"><label>使用する特性<select id="ability-choice"></select></label><label>特性の対象<select id="ability-target"></select></label></div><button id="battle-use-ability" class="secondary">特性を使う</button></div>
+      <div class="panel"><h3>ワザ</h3><p class="hint">使用するワザを選択します。必要エネルギーとトラッシュ数を確認します。</p><select id="battle-attack-choice"></select><label>追加効果の対象（ベンチダメージ用）<select id="attack-target"></select></label><button id="battle-attack">ワザを使う</button></div>
+      <div class="panel"><h3>にげる・ポケモンの入れ替え</h3><div class="form-grid"><label>入れ替えるベンチポケモン<select id="retreat-target"></select></label></div><button id="battle-retreat" class="secondary">バトル場と入れ替える</button><p class="hint">にげるエネルギーを支払い、入れ替えたポケモンの特殊状態は回復します。1ターンに1回です。</p></div>
+      <div class="energy-controls"><label>付けるエネルギー<select id="energy-type"><option>雷</option><option>水</option><option>炎</option><option>草</option><option>超</option><option>闘</option><option>鋼</option><option>悪</option></select></label><label>付けるポケモン<select id="energy-target"></select></label><button id="battle-draw">ターン開始：1枚引く</button><button id="battle-energy" class="secondary">通常エネルギーを付ける</button><button id="battle-end" class="secondary">ターン終了</button></div>
+      <div class="panel"><h3>対戦ログ</h3><ol id="battle-log" class="battle-log"></ol></div>
+      <p class="hint">ワザの基本ダメージ・弱点・きぜつ・ポイントを処理します。博士の研究・モンスターボール・ナツメ・アカギ・イリマ、ポケモンのどうぐ、スタジアム、設定した進化時効果に対応しています。</p>
+    </div>
+  </section>
+  <section id="view-history" class="view">
+    <div class="section-head"><div><h2>対戦履歴</h2><p>このブラウザに保存された手動対戦の結果とログを確認できます。</p></div></div>
+    <div class="panel"><h3>集計</h3><div id="history-summary"></div></div>
+    <div class="panel"><div class="list-head"><h3>保存済みの対戦</h3><button id="clear-history" class="secondary">履歴をすべて削除</button></div><div id="history-list"></div></div>
+    <div class="panel"><h3>自動対戦の集計履歴</h3><p class="hint">比較したい履歴にチェックを付けてください。</p><div class="actions"><button id="export-auto-csv" class="secondary">自動対戦履歴をCSV出力</button></div><div id="auto-history-analysis"></div><h4>デッキ別の累計成績</h4><div id="deck-performance-analysis"></div><h4>対戦組み合わせ別の成績</h4><div id="matchup-performance-analysis"></div><div id="auto-history-list"></div><h4>選択した履歴の比較</h4><div id="auto-comparison"></div></div>
+    <div class="panel"><h3>対戦ログ詳細</h3><div id="history-detail"><p class="hint">履歴の「詳細」を選択してください。</p></div></div>
+    <p class="hint">履歴は現在使用しているブラウザのローカルストレージに保存されます。別の端末・ブラウザとの同期やクラウド保存には対応していません。</p>
+  </section>
+</main>
+<footer>Pokepoke Battle Simulator / Local Browser Prototype</footer>
+<script>
+const __mods={}; const __cache={};
+__mods["auto-simulator.js"]=(module,exports,__require)=>{
+const {BattleEngine,isBasic}=__require("battle-engine.js");
+
+const TYPES=['草','炎','水','雷','超','闘','悪','鋼'];
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+// 弱点判定用：日本語表記・英語表記・別名を同じタイプに正規化する
+const normalizePokemonType=value=>{
+ const raw=String(value??"").trim().toLowerCase().replace(/[\s・_-]/g,"");
+ const aliases={
+  grass:"草",plant:"草",草:"草",fire:"炎",flame:"炎",炎:"炎",water:"水",水:"水",
+  lightning:"雷",electric:"雷",雷:"雷",psychic:"超",超:"超",fighting:"闘",闘:"闘",
+  darkness:"悪",dark:"悪",悪:"悪",metal:"鋼",steel:"鋼",鋼:"鋼",dragon:"ドラゴン",ドラゴン:"ドラゴン",
+  colorless:"無色",normal:"無色",無色:"無色"
+ };
+ return aliases[raw]||String(value??"").trim();
+};
+const hasWeaknessAgainst=(defender,attacker)=>{
+ const weakness=normalizePokemonType(defender?.weakness);
+ const attackType=normalizePokemonType(attacker?.type);
+ return !!weakness&&!!attackType&&weakness===attackType;
+};
+const hpLeft=c=>Math.max(0,Number(c?.hp||0)-Number(c?._damage||0));
+const attacksOf=c=>c?.attacks?.length?c.attacks:(c?.attack?[c.attack]:[]);
+const slotsOf=p=>[...(p.active?[{slot:'active',c:p.active}]:[]),...p.bench.map((c,i)=>({slot:`bench-${i}`,c}))];
+
+function pokemonValue(card){
+ const attacks=attacksOf(card);
+ const best=attacks.reduce((m,a)=>Math.max(m,Number(a.damage||0)+Number(a.bonusDamage||0)),0);
+ const hp=Number(card?.hp||0);
+ const stage={basic:0,stage1:1,stage2:2}[card?.stage]??0;
+ return hp*0.35+best*0.8+stage*7-Number(card?.retreat||0)*3;
+}
+function chooseBasic(hand){
+ const basics=hand.map((c,i)=>({c,i})).filter(x=>isBasic(x.c));
+ basics.sort((a,b)=>pokemonValue(b.c)-pokemonValue(a.c));
+ return basics[0]?.i??-1;
+}
+function setup(engine){
+ engine.deal();
+ for(let s=0;s<2;s++){
+  let i=chooseBasic(engine.players[s].hand);
+  if(i<0)throw Error(`プレイヤー${s+1}にたねポケモンがありません`);
+  engine.placeActive(s,i);
+  while(engine.players[s].bench.length<3){i=chooseBasic(engine.players[s].hand);if(i<0)break;engine.placeBench(s,i)}
+ }
+ if(!engine.ready())throw Error('初期配置に失敗しました');
+}
+function attackRequirement(card,attack){
+ const cost=Math.max(0,Number(attack?.cost||0));
+ return Array.from({length:cost},(_,i)=>Array.isArray(attack?.costTypes)&&attack.costTypes[i]?attack.costTypes[i]:(card?.type||''));
+}
+function energyPlan(engine,side){
+ const p=engine.players[side],candidates=slotsOf(p);
+ let best=null;
+ for(const item of candidates){
+  const energy=engine.energiesFor(side,item.slot);
+  for(let ai=0;ai<attacksOf(item.c).length;ai++){
+   const attack=attacksOf(item.c)[ai],required=attackRequirement(item.c,attack),pool=[...energy];
+   let missing=[];
+   for(const type of required){const idx=type&&type!=='無色'?pool.indexOf(type):pool.length?0:-1;if(idx>=0)pool.splice(idx,1);else missing.push(type&&type!=='無色'?type:(TYPES.includes(item.c.type)?item.c.type:'雷'))}
+   if(!missing.length)continue;
+   const base=Number(attack.damage||0)+Number(attack.bonusDamage||0);
+   const readiness=energy.length/Math.max(1,required.length);
+   const activeBonus=item.slot==='active'?16:0;
+   const damageBonus=base*0.55;
+   const score=damageBonus+readiness*12+activeBonus+Number(item.c.hp||0)*0.04-missing.length*8;
+   if(!best||score>best.score)best={slot:item.slot,type:missing[0],score,attackIndex:ai};
+  }
+ }
+ if(best)return best;
+ const active=p.active;
+ return active?{slot:'active',type:TYPES.includes(active.type)?active.type:'雷',score:0}:null;
+}
+function damageEstimate(engine,side,attack){
+ const target=engine.players[1-side].active;
+ if(!target)return 0;
+ let damage=Number(attack.damage||0)+Number(attack.bonusDamage||0)+Number(target.toolDamageBonus||0);
+ if(hasWeaknessAgainst(target,engine.players[side].active))damage+=20;
+ damage-=Number(target.toolDamageReduction||0);
+ return Math.max(0,damage);
+}
+function chooseAttack(engine,side){
+ const p=engine.players[side],target=engine.players[1-side].active;
+ const options=attacksOf(p.active).map((a,i)=>({a,i})).filter(x=>engine.canAttack(side,x.i));
+ options.sort((x,y)=>{
+  const dx=damageEstimate(engine,side,x.a),dy=damageEstimate(engine,side,y.a);
+  const kx=dx>=hpLeft(target)?100:0,ky=dy>=hpLeft(target)?100:0;
+  const px=Number(x.a.discard||0)*8,py=Number(y.a.discard||0)*8;
+  const ex=Number(x.a.effectType==='damage_bench_20'&&engine.players[1-side].bench.length?20:0);
+  const ey=Number(y.a.effectType==='damage_bench_20'&&engine.players[1-side].bench.length?20:0);
+  return (dy+ky+ey-py)-(dx+kx+ex-px);
+ });
+ return options[0]?.i??-1;
+}
+function chooseBenchTarget(engine,side){
+ const bench=engine.players[1-side].bench;
+ if(!bench.length)return '';
+ let best=0,bestScore=-Infinity;
+ bench.forEach((c,i)=>{const left=hpLeft(c),score=(left<=20?100:0)+(Number(c._damage||0)*0.15)+(Number(c.hp||0)-left)*0.03;if(score>bestScore){bestScore=score;best=i}});
+ return `bench-${best}`;
+}
+function chooseRetreat(engine,side){
+ const p=engine.players[side];
+ if(!p.active||!p.bench.length||engine.retreatedThisTurn)return -1;
+ const retreatCost=Number(p.active.retreat||0);
+ if(engine.energiesFor(side,'active').length<retreatCost)return -1;
+ const activeReady=chooseAttack(engine,side)>=0;
+ let best=-1,bestScore=-Infinity;
+ p.bench.forEach((c,i)=>{
+  const slot=`bench-${i}`,energy=engine.energiesFor(side,slot);
+  const attacks=attacksOf(c);
+  const attackReady=attacks.some(a=>{
+   const pool=[...energy],required=attackRequirement(c,a);
+   for(const t of required){const idx=t&&t!=='無色'?pool.indexOf(t):pool.length?0:-1;if(idx<0)return false;pool.splice(idx,1)}return true;
+  });
+  const potential=Math.max(0,...attacks.map(a=>Number(a.damage||0)+Number(a.bonusDamage||0)));
+  const incoming=hpLeft(c);
+  const score=(attackReady?90:0)+potential*0.35+incoming*0.18-Number(c.retreat||0)*2;
+  if(score>bestScore){bestScore=score;best=i}
+ });
+ const currentThreat=attacksOf(p.active).some(a=>engine.canAttack(side,attacksOf(p.active).indexOf(a)));
+ if(best<0)return -1;
+ const candidate=p.bench[best],candidateCanAttack=attacksOf(candidate).some(a=>{
+  const pool=[...engine.energiesFor(side,`bench-${best}`)];for(const t of attackRequirement(candidate,a)){const idx=t&&t!=='無色'?pool.indexOf(t):pool.length?0:-1;if(idx<0)return false;pool.splice(idx,1)}return true;
+ });
+ if(candidateCanAttack&&(!activeReady||hpLeft(p.active)<=25||bestScore>100))return best;
+ if(!activeReady&&hpLeft(p.active)<=35&&bestScore>55)return best;
+ return -1;
+}
+function useAbilities(engine,side){
+ const p=engine.players[side];
+ for(const item of slotsOf(p)){
+  if(!engine.canUseAbility(item.slot))continue;
+  const type=item.c.abilityType;
+  let target='active';
+  if(type==='heal_active_20'&&Number(p.active?._damage||0)<20)continue;
+  if(type==='heal_self_20'&&Number(item.c._damage||0)<20)continue;
+  if(type==='attach_energy_to_selected'){
+   const options=slotsOf(p).filter(x=>x.slot!==item.slot).sort((a,b)=>pokemonValue(b.c)-pokemonValue(a.c));
+   target=options[0]?.slot||'active';
+  }
+  if(type==='move_energy_to_selected'){
+   const options=slotsOf(p).filter(x=>x.slot!==item.slot).sort((a,b)=>{
+    const score=x=>Math.max(0,...attacksOf(x.c).map(at=>Number(at.damage||0)))-engine.energiesFor(side,x.slot).length*5;
+    return score(b)-score(a);
+   });target=options[0]?.slot||'active';
+  }
+  try{engine.useAbility(item.slot,target)}catch{}
+ }
+}
+function useTrainerCards(engine,side){
+ const p=engine.players[side];
+ // Draw/search cards first, while hand space and deck cards remain.
+ for(let guard=0;guard<6;guard++){
+  const idx=p.hand.findIndex(c=>/博士の研究|モンスターボール/.test(c.name||''));
+  if(idx<0)break;
+  try{engine.useCard(idx)}catch{break}
+ }
+ // Pull a damaged opposing bench Pokemon into the active spot when it is likely to be knocked out.
+ const opponent=engine.players[1-side];
+ const gustIdx=p.hand.findIndex(c=>String(c.name||'').includes('アカギ'));
+ if(gustIdx>=0){const eligible=opponent.bench.map((c,i)=>({c,i})).filter(x=>Number(x.c._damage||0)>0);if(eligible.length){eligible.sort((a,b)=>hpLeft(a.c)-hpLeft(b.c));try{engine.useCard(gustIdx,`bench-${eligible[0].i}`)}catch{}}}
+ const switchIdx=p.hand.findIndex(c=>String(c.name||'').includes('ナツメ'));
+ if(switchIdx>=0&&opponent.bench.length){const targets=opponent.bench.map((c,i)=>({c,i}));targets.sort((a,b)=>hpLeft(a.c)-hpLeft(b.c));if(hpLeft(targets[0].c)<hpLeft(opponent.active)*0.75){try{engine.useCard(switchIdx,`bench-${targets[0].i}`)}catch{}}}
+ // Equip tools to the Pokemon with the best expected attacking value, or the most vulnerable active.
+ for(let i=p.hand.length-1;i>=0;i--){const c=p.hand[i];if(c.kind!=='ポケモンのどうぐ')continue;const targets=slotsOf(p).filter(x=>!x.c.toolName);if(!targets.length)continue;targets.sort((a,b)=>{
+  const score=x=>pokemonValue(x.c)+(x.slot==='active'&&hpLeft(x.c)<Number(x.c.hp||0)*0.5?20:0);
+  return score(b)-score(a);
+ });try{engine.useCard(i,targets[0].slot)}catch{}}
+ // Stadiums replace the opponent's stadium in the current engine model.
+ const stadiumIdx=p.hand.findIndex(c=>c.kind==='スタジアム');
+ if(stadiumIdx>=0&&!p.stadium){try{engine.useCard(stadiumIdx)}catch{}}
+}
+function aiAction(engine,side){
+ const p=engine.players[side];if(engine.winner!==null||engine.drawResult)return;
+ if(engine.pendingPromotions[side]&&p.bench.length){let best=0;const score=(c,i)=>pokemonValue(c)+hpLeft(c)*0.2+engine.energiesFor(side,`bench-${i}`).length*8;for(let i=1;i<p.bench.length;i++){if(score(p.bench[i],i)>score(p.bench[best],best))best=i}engine.choosePromotion(side,best)}
+ // Evolve the Pokemon that gains the most board value, including a damaged active Pokemon.
+ const evolveOptions=[];
+ for(const item of slotsOf(p))for(let i=0;i<p.hand.length;i++)if(engine.canEvolve(p.hand[i],item.c,side))evolveOptions.push({hand:i,item,card:p.hand[i],gain:pokemonValue(p.hand[i])-pokemonValue(item.c)});
+ evolveOptions.sort((a,b)=>b.gain-a.gain);
+ for(const option of evolveOptions){const current=p.hand.findIndex(c=>c.id===option.card.id||c.name===option.card.name&&c.number===option.card.number);if(current>=0){try{engine.evolve(current,option.item.slot)}catch{}}}
+ useAbilities(engine,side);
+ useTrainerCards(engine,side);
+ // Attach energy to the Pokemon with the strongest near-term attack plan.
+ if(!engine.energyAttachedThisTurn&&!(engine.turn===1&&side===engine.first)){
+  const plan=energyPlan(engine,side);if(plan){try{engine.attachEnergy(plan.type,plan.slot)}catch{}}
+ }
+ // Retreat only when a bench attacker is ready and the active attacker is not, or the active is near knockout.
+ const retreatIndex=chooseRetreat(engine,side);
+ if(retreatIndex>=0){try{engine.retreat(`bench-${retreatIndex}`)}catch{}}
+ const attack=chooseAttack(engine,side);
+ if(attack>=0){const a=attacksOf(p.active)[attack];let target='';if(a.effectType==='damage_bench_20')target=chooseBenchTarget(engine,side);try{engine.attack(attack,target)}catch{}}
+}
+function simulateOne(deckA,deckB,order='coin',maxTurns=120){
+ if(!Array.isArray(deckA)||!Array.isArray(deckB)||deckA.length!==20||deckB.length!==20)throw Error('自動対戦には20枚のデッキが2つ必要です');
+ const engine=new BattleEngine(structuredClone(deckA),structuredClone(deckB),order);setup(engine);let safety=0,simulationError=null;
+ while(engine.winner===null&&!engine.drawResult&&safety++<maxTurns*2){
+  const side=engine.current;
+  try{engine.draw();aiAction(engine,side);if(engine.winner===null&&!engine.drawResult)engine.endTurn()}
+  catch(err){simulationError=err?.message||String(err);engine.note(`自動処理エラー：${simulationError}`);break}
+ }
+ if(!simulationError&&engine.winner===null&&!engine.drawResult){engine.drawResult=true;engine.note(`上限ターン（${maxTurns}）に到達したため引き分けとして記録しました`)}
+ return {winner:engine.winner,draw:engine.drawResult&&!simulationError,error:simulationError,points:engine.players.map(p=>p.points),turn:engine.turn,firstPlayer:engine.first,log:engine.log};
+}
+async function simulateBatch(deckA,deckB,count,{order='coin',onProgress=()=>{},shouldCancel=()=>false}={}){
+ if(!Number.isInteger(count)||count<1||count>10000)throw Error('対戦回数は1〜10,000の整数で指定してください');
+ if(!Array.isArray(deckA)||!Array.isArray(deckB)||deckA.length!==20||deckB.length!==20)throw Error('各デッキは20枚にしてください');
+ const summary={requested:count,completed:0,failed:0,cancelled:false,p1Wins:0,p2Wins:0,draws:0,p1Points:0,p2Points:0,totalTurns:0,minTurns:null,maxTurns:0,p1Starts:0,p2Starts:0,firstPlayerWins:0,secondPlayerWins:0,firstPlayerLosses:0,secondPlayerLosses:0,turnDistribution:{},logs:[],errors:[]};
+ const publish=()=>onProgress({...summary,logs:undefined,errors:undefined,percent:summary.completed/count*100});
+ for(let i=0;i<count;i++){
+  if(shouldCancel()){summary.cancelled=true;break}
+  try{
+   const result=simulateOne(deckA,deckB,order);
+   if(result.error){summary.failed++;if(summary.errors.length<20)summary.errors.push({game:i+1,message:result.error})}
+   else{
+    summary.completed++;
+    if(result.draw)summary.draws++;else if(result.winner===0)summary.p1Wins++;else if(result.winner===1)summary.p2Wins++;
+    summary.p1Points+=result.points[0];summary.p2Points+=result.points[1];
+    const turns=Math.max(0,Number(result.turn)||0);summary.totalTurns+=turns;summary.minTurns=summary.minTurns===null?turns:Math.min(summary.minTurns,turns);summary.maxTurns=Math.max(summary.maxTurns,turns);summary.turnDistribution[turns]=(summary.turnDistribution[turns]||0)+1;
+    if(result.firstPlayer===0)summary.p1Starts++;else if(result.firstPlayer===1)summary.p2Starts++;
+    if(!result.draw&&result.winner!==null){if(result.winner===result.firstPlayer){summary.firstPlayerWins++;summary.secondPlayerLosses++;}else{summary.secondPlayerWins++;summary.firstPlayerLosses++;}}
+    if(summary.logs.length<100)summary.logs.push({game:i+1,...result});
+   }
+  }catch(err){summary.failed++;if(summary.errors.length<20)summary.errors.push({game:i+1,message:err?.message||String(err)})}
+  if((i+1)%10===0||i===count-1)publish();
+  if((i+1)%5===0)await new Promise(resolve=>setTimeout(resolve,0));
+ }
+ summary.p1WinRate=summary.completed?(summary.p1Wins/summary.completed)*100:0;
+ summary.p2WinRate=summary.completed?(summary.p2Wins/summary.completed)*100:0;
+ summary.drawRate=summary.completed?(summary.draws/summary.completed)*100:0;
+ summary.averageP1Points=summary.completed?summary.p1Points/summary.completed:0;
+ summary.averageP2Points=summary.completed?summary.p2Points/summary.completed:0;
+ summary.averageTurns=summary.completed?summary.totalTurns/summary.completed:0;
+ summary.firstPlayerWinRate=(summary.firstPlayerWins+summary.secondPlayerWins)?summary.firstPlayerWins/(summary.firstPlayerWins+summary.secondPlayerWins)*100:0;
+ summary.secondPlayerWinRate=(summary.secondPlayerWins+summary.secondPlayerLosses)?summary.secondPlayerWins/(summary.secondPlayerWins+summary.secondPlayerLosses)*100:0;
+ summary.firstPlayerWinRate=(summary.firstPlayerWins+summary.firstPlayerLosses)?summary.firstPlayerWins/(summary.firstPlayerWins+summary.firstPlayerLosses)*100:0;
+ summary.p1DeckWinRate=summary.completed?summary.p1Wins/summary.completed*100:0;summary.p2DeckWinRate=summary.completed?summary.p2Wins/summary.completed*100:0;
+ publish();
+ return summary;
+}
+
+exports.simulateOne=simulateOne;
+exports.simulateBatch=simulateBatch;
+
+};
+__mods["app.js"]=(module,exports,__require)=>{
+const {CardDatabase}=__require("card-db.js");
+const {DeckManager}=__require("deck-manager.js");
+const {BattleEngine,isBasic}=__require("battle-engine.js");
+const {listBattleResults,saveBattleResult,deleteBattleResult,clearBattleResults,summarizeBattleResults,uid,saveAutoResult,listAutoResults}=__require("storage.js");
+const {simulateBatch}=__require("auto-simulator.js");
+const $=id=>document.getElementById(id),cards=new CardDatabase(),decks=new DeckManager();
+let builder=[],engine=null,activeSelection=[false,false],benchSelection=[false,false],battleMeta=null,savedBattleId=null,autoCancelRequested=false,autoRunning=false;
+const autoCompareSelection=new Set();
+const imageAudit=new Map();
+let imageAuditRunning=false;
+const fields=["name","number","kind","stage","type","hp","weakness","retreat","effect"];
+function value(id){return $(id).value}
+function notify(e){alert(e.message||String(e))}
+// 外部画像サーバーのカード番号規則を使い、画像ファイル自体は複製せず表示する。
+function cardArtUrl(c){
+ if(c?.image)return c.image;
+ const raw=String(c?.number||"").trim();
+ const match=raw.match(/^([A-Za-z0-9]+)[-_](\d{1,4})$/);
+ const set=String(c?.expansion||match?.[1]||"").replace(/[^A-Za-z0-9]/g,"");
+ const num=String(match?.[2]||raw.match(/(\d{1,4})$/)?.[1]||"");
+ if(!set||!num)return "";
+ return `https://images.pkmn-tcgp.net/cards/ja/${set}/${num.padStart(3,"0")}.webp`;
+}
+function cardImageCandidates(c){
+ const primary=cardArtUrl(c);if(!primary)return [];
+ const fallback=c?.image?"":`https://raw.githubusercontent.com/Vociferix/ptcgp-images/main/cards/${encodeURIComponent(String(c?.expansion||String(c?.number||"").split(/[-_]/)[0]))}/${String(c?.number||"").match(/(\d{1,4})$/)?.[1]?.padStart(3,"0")||"000"}.png`;
+ return [...new Set([primary,fallback].filter(Boolean))];
+}
+function cardArt(c,cls="card-art"){
+ const urls=cardImageCandidates(c);if(!urls.length)return "";
+ const [url,fallback]=urls;
+ return `<img class="${cls}" src="${esc(url)}" alt="${esc(c?.name||"カード")}" loading="lazy" referrerpolicy="no-referrer" onerror="${fallback?`this.onerror=null;this.src='${esc(fallback)}'`:`this.style.display='none'`}">`;
+}
+function probeImage(url,timeoutMs=9000){
+ return new Promise(resolve=>{const img=new Image();let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;resolve(ok)};const timer=setTimeout(()=>finish(false),timeoutMs);img.onload=()=>finish(img.naturalWidth>0);img.onerror=()=>finish(false);img.src=url;});
+}
+async function checkCardImage(card){
+ const urls=cardImageCandidates(card);if(!urls.length)return {status:"missing",url:""};
+ for(const url of urls)if(await probeImage(url))return {status:"ok",url};
+ return {status:"broken",url:urls[0]};
+}
+async function runImageAudit(){
+ if(imageAuditRunning)return;const button=$("audit-card-images"),status=$("image-audit-status"),all=cards.all();
+ if(!all.length){status.textContent="先にカードを登録してください。";return;}
+ imageAuditRunning=true;button.disabled=true;imageAudit.clear();let done=0,ok=0,broken=0,missing=0;
+ status.textContent=`画像を確認しています… 0 / ${all.length}枚`;
+ let cursor=0;const worker=async()=>{while(cursor<all.length){const card=all[cursor++];const result=await checkCardImage(card);imageAudit.set(card.id,result);if(result.status==="ok")ok++;else if(result.status==="broken")broken++;else missing++;done++;status.textContent=`画像を確認しています… ${done} / ${all.length}枚`;}};
+ try{await Promise.all(Array.from({length:Math.min(6,all.length)},worker));status.textContent=`確認完了：表示可能 ${ok}枚 ／ 表示不可 ${broken}枚 ／ 画像情報なし ${missing}枚`;$("image-audit-summary").innerHTML=`<b>表示可能：${ok}枚</b><b>表示不可：${broken}枚</b><b>画像情報なし：${missing}枚</b>`;renderCards();}
+ catch(err){status.textContent=`画像確認中にエラーが発生しました：${err.message||err}`;}
+ finally{imageAuditRunning=false;button.disabled=false;}
+}
+function show(view){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));if(view==="decks")renderDeckBuilder();if(view==="battle")renderBattleSelect();if(view==="history")renderHistory()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(b.dataset.view));
+function clearCardForm(){$("card-form").reset();$("card-form").querySelectorAll("details").forEach(d=>d.open=false);$("card-id").value="";$("card-retreat").value="0";$("attack-cost").value="0";$("attack-damage").value="0";if($("image-note"))$("image-note").textContent="画像はこのブラウザ内に保存します。";const w=$("card-known-match-wrap");if(w)w.classList.add("hidden");const m=$("card-known-match");if(m)m.innerHTML=""}
+function renderCards(){
+ const q=value("card-search").trim().toLowerCase(),kind=value("card-kind-filter"),type=value("card-type-filter").toLowerCase(),status=value("card-implementation-filter");
+ const all=cards.all(),filtered=q?all.filter(c=>(c.name+" "+c.number+" "+c.expansion+" "+c.illustrator).toLowerCase().includes(q)&&(!kind||c.kind===kind)&&(!type||String(c.type||"").toLowerCase().includes(type))&&(!status||c.implementationStatus===status)):[];
+ const counts={unreviewed:0,partial:0,supported:0,unsupported:0};all.forEach(c=>counts[c.implementationStatus||"unreviewed"]++);
+ $("card-count").textContent=q?`登録 ${all.length}枚 ／ 検索結果 ${filtered.length}枚`:`登録 ${all.length}枚 ／ カード名・番号・パック名を検索してください`;
+ const labels={unreviewed:"未確認",partial:"一部対応",supported:"対応済み",unsupported:"未対応"};
+ $("effect-coverage").innerHTML=Object.entries(counts).map(([k,n])=>`<b>${labels[k]}：${n}枚</b>`).join("");
+ $("card-list").innerHTML=filtered.map(c=>`<article class="entry">${cardArt(c,"card-art")}<h4>${esc(c.name)}</h4><small>${esc(c.number||"番号なし")} / ${esc(c.kind||"")}</small><small>${c.hp?c.hp+" HP / ":""}${esc(c.type||"")}</small>${c.rarity?`<small>レアリティ：${esc(c.rarity)}</small>`:""}${c.expansion?`<small>収録：${esc(c.expansion)}</small>`:""}${c.attacks?.length?`<small>ワザ：${c.attacks.map(a=>esc(a.name)).join("・")}</small>`:""}${c.abilityName?`<small>特性：${esc(c.abilityName)}</small>`:""}${c.effectType?`<small>効果：${esc(c.effectType)}</small>`:""}${c.evolutionEffectType?`<small>進化時：${esc(c.evolutionEffectType)}</small>`:""}<small>対戦対応：${({unreviewed:"未確認",partial:"一部対応",supported:"対応済み",unsupported:"未対応"})[c.implementationStatus||"unreviewed"]}</small>${imageAudit.has(c.id)?`<small class="image-audit-${imageAudit.get(c.id).status}">画像：${({ok:"表示可能",broken:"表示不可",missing:"画像情報なし"})[imageAudit.get(c.id).status]}</small>`:""}${c.implementationNote?`<small>メモ：${esc(c.implementationNote)}</small>`:""}<div class="actions"><button data-edit="${c.id}">編集</button><button class="secondary" data-del="${c.id}">削除</button></div></article>`).join("")||(q?"<p>検索条件に一致するカードはありません。</p>":"<p>カード名・カード番号・パック名を入力すると、該当カードだけ表示されます。</p>");
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editCard(b.dataset.edit));document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("このカードを削除しますか？")){cards.remove(b.dataset.del);renderCards();renderDeckBuilder()}})
+}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function editCard(id){const c=cards.get(id);if(!c)return;const map={"name":c.name,"number":c.number,"rarity":c.rarity||"","expansion":c.expansion||"","illustrator":c.illustrator||"","kind":c.kind,"stage":c.stage,"evolves-from":c.evolvesFrom||"","type":c.type,"hp":c.hp,"weakness":c.weakness,"retreat":c.retreat,"attack-name":c.attacks?.[0]?.name||c.attack?.name,"attack-cost":c.attacks?.[0]?.cost??c.attack?.cost,"attack-cost-types":(c.attacks?.[0]?.costTypes||c.attack?.costTypes||[]).join(","),"attack-damage":c.attacks?.[0]?.damage??c.attack?.damage,"attack-discard":c.attacks?.[0]?.discard??c.attack?.discard,"attack-bonus":c.attacks?.[0]?.bonusDamage??c.attack?.bonusDamage,"attack-effect":c.attacks?.[0]?.effectType||"","attack2-name":c.attacks?.[1]?.name,"attack2-cost":c.attacks?.[1]?.cost,"attack2-cost-types":(c.attacks?.[1]?.costTypes||[]).join(","),"attack2-damage":c.attacks?.[1]?.damage,"attack2-discard":c.attacks?.[1]?.discard,"attack2-bonus":c.attacks?.[1]?.bonusDamage,"attack2-effect":c.attacks?.[1]?.effectType||"","ability-name":c.abilityName||"","ability-type":c.abilityType||"","ability-energy-type":c.abilityEnergyType||"雷","card-effect-type":c.effectType||"","evolution-effect-type":c.evolutionEffectType||"","effect":c.effect,"implementation-status":c.implementationStatus||"unreviewed","implementation-note":c.implementationNote||""};for(const [k,v] of Object.entries(map))$(k==="name"?"card-name":k==="number"?"card-number":k==="rarity"?"card-rarity":k==="expansion"?"card-expansion":k==="illustrator"?"card-illustrator":k==="kind"?"card-kind":k==="stage"?"card-stage":k==="evolves-from"?"card-evolves-from":k==="type"?"card-type":k==="hp"?"card-hp":k==="weakness"?"card-weakness":k==="retreat"?"card-retreat":k==="effect"?"card-effect":k).value=v??"";$("card-id").value=id;$("card-form").querySelectorAll("details").forEach(d=>d.open=true);if($("image-note"))$("image-note").textContent=c.image?"登録済み画像あり（新しい画像を選ぶと差し替え）":"画像なし";show("cards");window.scrollTo(0,0)}
+let lastAutoFillId=null,lastAutoFillName="";
+function setCardField(id,v){const el=$(id);if(!el)return;el.value=v??"";}
+function knownCardScore(c){return (c.number?2:0)+(c.type?3:0)+(c.hp?3:0)+(c.weakness?1:0)+(c.retreat?1:0)+(c.attacks?.length?c.attacks.length*4:0)+(c.abilityName?3:0)+(c.officialText||c.effect?2:0)+(c.expansion?1:0);}
+function fillKnownCard(c){
+ if(!c)return;
+ const typedName=c.name;
+ clearCardForm();
+ const a=c.attacks||[];
+ const fields={"card-name":c.name,"card-number":c.number,"card-rarity":c.rarity,"card-expansion":c.expansion,"card-illustrator":c.illustrator,"card-kind":c.kind,"card-stage":c.stage,"card-evolves-from":c.evolvesFrom,"card-type":c.type,"card-hp":c.hp,"card-weakness":c.weakness,"card-retreat":c.retreat,"attack-name":a[0]?.name,"attack-cost":a[0]?.cost,"attack-cost-types":(a[0]?.costTypes||[]).join(","),"attack-damage":a[0]?.damage,"attack-discard":a[0]?.discard,"attack-bonus":a[0]?.bonusDamage,"attack-effect":a[0]?.effectType,"attack2-name":a[1]?.name,"attack2-cost":a[1]?.cost,"attack2-cost-types":(a[1]?.costTypes||[]).join(","),"attack2-damage":a[1]?.damage,"attack2-discard":a[1]?.discard,"attack2-bonus":a[1]?.bonusDamage,"attack2-effect":a[1]?.effectType,"ability-name":c.abilityName,"ability-type":c.abilityType,"ability-energy-type":c.abilityEnergyType||"雷","card-effect-type":c.effectType,"evolution-effect-type":c.evolutionEffectType,"card-effect":c.officialText||c.effect,"implementation-status":c.implementationStatus||"unreviewed","implementation-note":c.implementationNote};
+ for(const [id,v] of Object.entries(fields))setCardField(id,v);
+ $("card-id").value=c.id;
+ lastAutoFillId=c.id;lastAutoFillName=typedName;
+ if($("image-note"))$("image-note").textContent=c.image?"登録済み画像あり（新しい画像を選ぶと差し替え）":"画像なし（登録済みデータに画像情報がありません）";
+ $("card-autofill-status").textContent=`「${c.name}」の登録済み情報を自動入力しました。番号：${c.number||"不明"}。内容を確認して保存できます。`;
+}
+function findKnownCardsByName(name){const q=String(name||"").trim().toLocaleLowerCase();if(!q)return[];return cards.all().filter(c=>c.name.trim().toLocaleLowerCase()===q).sort((a,b)=>knownCardScore(b)-knownCardScore(a));}
+function showKnownCardChoices(matches,selectedId){
+ const wrap=$("card-known-match-wrap"),select=$("card-known-match");
+ if(matches.length<2){wrap.classList.add("hidden");select.innerHTML="";return;}
+ select.innerHTML=matches.map(c=>`<option value="${esc(c.id)}">${esc(c.number||"番号不明")} ${esc(c.expansion||"")}（情報充実度 ${knownCardScore(c)}）</option>`).join("");
+ select.value=selectedId||matches[0].id;wrap.classList.remove("hidden");
+}
+$("card-name").addEventListener("input",()=>{
+ const name=value("card-name").trim();
+ if(lastAutoFillId&&name!==lastAutoFillName){clearCardForm();$("card-name").value=name;lastAutoFillId=null;lastAutoFillName="";}
+ const matches=findKnownCardsByName(name);
+ if(!matches.length){$("card-known-match-wrap").classList.add("hidden");$("card-known-match").innerHTML="";$("card-autofill-status").textContent=name?"一致する登録済みカードはまだ見つかりません。名前を確定するか、カード一覧の自動取得後にもう一度入力してください。":"日本語カード名で検索できます。カード一覧の日本語データ取得後、名前を入力すると登録済み情報を自動入力します。";return;}
+ fillKnownCard(matches[0]);showKnownCardChoices(matches,matches[0].id);
+});
+$("card-known-match").addEventListener("change",()=>{const c=cards.get(value("card-known-match"));if(!c)return;const matches=findKnownCardsByName(c.name);fillKnownCard(c);showKnownCardChoices(matches,c.id);});
+$("card-form").onsubmit=async e=>{e.preventDefault();try{const id=value("card-id"),savedName=value("card-name").trim(),old=id?cards.get(id):null,file=$("card-image")?.files?.[0];let image=old?.image||"";if(file)image=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});cards.upsert({...old,id,name:value("card-name").trim(),number:value("card-number").trim(),rarity:value("card-rarity").trim(),expansion:value("card-expansion").trim(),illustrator:value("card-illustrator").trim(),kind:value("card-kind"),stage:value("card-stage"),evolvesFrom:value("card-evolves-from").trim(),type:value("card-type").trim(),hp:Number(value("card-hp")||0),weakness:value("card-weakness").trim(),retreat:Number(value("card-retreat")||0),abilityName:value("ability-name").trim(),abilityType:value("ability-type"),abilityEnergyType:value("ability-energy-type"),effectType:value("card-effect-type"),evolutionEffectType:value("evolution-effect-type"),attacks:[{name:value("attack-name").trim(),cost:Number(value("attack-cost")||0),costTypes:value("attack-cost-types").split(/[,、]/).map(x=>x.trim()).filter(Boolean),damage:Number(value("attack-damage")||0),discard:Number(value("attack-discard")||0),bonusDamage:Number(value("attack-bonus")||0),effectType:value("attack-effect")},{name:value("attack2-name").trim(),cost:Number(value("attack2-cost")||0),costTypes:value("attack2-cost-types").split(/[,、]/).map(x=>x.trim()).filter(Boolean),damage:Number(value("attack2-damage")||0),discard:Number(value("attack2-discard")||0),bonusDamage:Number(value("attack2-bonus")||0),effectType:value("attack2-effect")}].filter(a=>a.name),effect:value("card-effect"),officialText:value("card-effect"),implementationStatus:value("implementation-status"),implementationNote:value("implementation-note"),image,isBasic:value("card-stage")==="basic"});clearCardForm();renderCards();renderDeckBuilder();const status=$("card-autofill-status");if(status)status.textContent=`「${savedName||"カード"}」をカードデータベースに保存しました。`}catch(err){notify(err)}};
+$("card-clear").onclick=clearCardForm;$("card-search").oninput=renderCards;$("card-kind-filter").onchange=renderCards;$("card-type-filter").oninput=renderCards;$("card-implementation-filter").onchange=renderCards;
+$("audit-card-images").onclick=runImageAudit;
+$("export-json").onclick=()=>{const blob=new Blob([cards.export()],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="pokepoke-cards.json";a.click();URL.revokeObjectURL(url)};
+$("import-json").onchange=async e=>{try{const count=cards.import(JSON.parse(await e.target.files[0].text()),{mode:value("import-mode")});renderCards();renderDeckBuilder();alert(`${count}枚のカードデータを読み込みました`)}catch(err){notify(err)}e.target.value=""};
+const pocketTypeMap={grass:"草",fire:"炎",water:"水",lightning:"雷",psychic:"超",fighting:"闘",darkness:"悪",metal:"鋼",dragon:"ドラゴン",colorless:"無色"};
+function mapExternalPocketCard(raw){
+ const pokemon=String(raw.type||"").toLowerCase()==="pokemon";
+ const subtype=String(raw.subtype||raw.trainerType||raw.category||"").toLowerCase();
+ let kind="グッズ"; if(!pokemon){if(subtype.includes("support"))kind="サポート";else if(subtype.includes("tool")||subtype.includes("pokemon tool"))kind="ポケモンのどうぐ";else if(subtype.includes("stadium"))kind="スタジアム";}
+ const stage=raw.stage==="basic"||raw.stage===0?"basic":Number(raw.stage)===1?"stage1":Number(raw.stage)>=2?"stage2":"none";
+ const rawAttacks=Array.isArray(raw.attacks)?raw.attacks:(raw.attack?[raw.attack]:[]);
+ const attacks=rawAttacks.slice(0,2).map(a=>{const costs=Array.isArray(a.costTypes)?a.costTypes:(Array.isArray(a.cost)?a.cost:[]);const costTypes=costs.map(x=>pocketTypeMap[String(x).toLowerCase()]||String(x));const cost=Number(a.energyCost??a.costCount??(Array.isArray(a.cost)?a.cost.length:a.cost??0));return {name:a.name||a.title||"",cost,costTypes,damage:Number.parseInt(String(a.damage??a.power??0).replace(/[^0-9]/g,""),10)||0,discard:Number(a.discard||a.energyDiscard||0),bonusDamage:Number(a.bonusDamage||0),effectType:a.effectType||""}}).filter(a=>a.name);
+ const ability=raw.ability&&typeof raw.ability==="object"?raw.ability:{};
+ const effect=raw.effect||raw.description||raw.text||"";
+ return {name:raw.name||"",number:`${raw.set||""}-${String(raw.number??"").padStart(3,"0")}`,rarity:raw.rarity||"",expansion:raw.set||"",kind,stage:pokemon?stage:"none",evolvesFrom:raw.evolvesFrom||"",type:pocketTypeMap[String(raw.element||raw.energyType||"").toLowerCase()]||String(raw.element||raw.energyType||""),hp:Number(raw.health||raw.hp||0),weakness:pocketTypeMap[String(raw.weakness||"").toLowerCase()]||String(raw.weakness||""),retreat:Number(raw.retreatCost??raw.retreat??0),attacks,effect,officialText:effect,abilityName:ability.name||raw.abilityName||"",abilityType:raw.abilityType||"",implementationStatus:attacks.length||effect?"partial":"unreviewed",implementationNote:"自動取得データ。カード効果の正確性・対戦対応状況は要確認。",image:"",source:"pokemon-tcg-pocket-database",sourceImage:raw.image||"",packs:raw.packs||[]};
+}
+async function autoRegisterPocketCards(){
+ const status=$("bulk-import-status");
+ const retry=$("retry-auto-import");
+ if(retry)retry.disabled=true;
+ status.textContent="日本語カード一覧を取得しています（詳細データを優先して確認します）…";
+ // 日本語ローカライズ済みカード一覧を優先。英語名だけの一覧へ誤って切り替えない。
+ // 公開DBの日本語ロケールを使用。詳細データを優先し、基本情報へフォールバックする。
+ const sources=[
+  // cards.extra.ja.json はカード名だけでなくHP・タイプ・弱点などの詳細情報を含む日本語版。
+  {label:"jsDelivr 日本語詳細カードデータ",url:"https://cdn.jsdelivr.net/npm/pokemon-tcg-pocket-database/dist/cards.extra.ja.json"},
+  {label:"GitHub Raw 日本語詳細カードデータ",url:"https://raw.githubusercontent.com/flibustier/pokemon-tcg-pocket-database/main/dist/cards.extra.ja.json"},
+  {label:"jsDelivr 日本語カードデータ（基本情報）",url:"https://cdn.jsdelivr.net/npm/pokemon-tcg-pocket-database/dist/cards.ja.json"},
+  {label:"GitHub Raw 日本語カードデータ（基本情報）",url:"https://raw.githubusercontent.com/flibustier/pokemon-tcg-pocket-database/main/dist/cards.ja.json"}
+ ];
+ const failures=[];
+ try{
+  let raw=null,sourceLabel="";
+  for(const source of sources){
+   try{
+    status.textContent=`日本語カード一覧を取得中：${source.label}…`;
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    let response;
+    try{response=await fetch(source.url,{method:"GET",mode:"cors",cache:"no-store",signal:controller.signal,headers:{Accept:"application/json"}})}finally{clearTimeout(timeout)}
+    if(!response.ok)throw new Error(`HTTP ${response.status}`);
+    const parsed=await response.json();
+    if(!Array.isArray(parsed)||!parsed.length)throw new Error("JSONの形式が配列ではないか、データが空です");
+    if(parsed.length>5000)throw new Error("カード件数が上限を超えています");
+    raw=parsed;sourceLabel=source.label;break;
+   }catch(error){
+    const reason=error?.name==="AbortError"?"応答が12秒以内にありませんでした":error?.message||"通信に失敗しました";
+    failures.push(`${source.label}: ${reason}`);
+   }
+  }
+  if(!raw){
+   const isNetwork=failures.every(x=>/Failed to fetch|Load failed|NetworkError|通信|応答が12秒/.test(x));
+   const detail=failures.join(" ／ ");
+   throw new Error(isNetwork?`外部データに接続できませんでした。iPhoneでHTMLファイルを直接開いている場合、ブラウザの通信制限（CORS等）が原因のことがあります。HTTPS対応のWebサーバー上で開くか、時間をおいて再試行してください。詳細：${detail}`:`利用可能なカードデータを取得できませんでした。詳細：${detail}`);
+  }
+  const incoming=raw.map(mapExternalPocketCard).filter(c=>c.name).map(c=>({...c,language:"ja"}));
+  if(!incoming.length)throw new Error("取得データからカード名を読み取れませんでした。");
+  const merged=[...cards.all()];let added=0,updated=0;
+  for(const item of incoming){
+   let index=merged.findIndex(old=>old.number===item.number&&old.source==="pokemon-tcg-pocket-database");
+   if(index<0)index=merged.findIndex(old=>old.name===item.name&&old.source==="pokemon-tcg-pocket-database");
+   if(index>=0){
+    const old=merged[index];
+    const next={...item,...old,id:old.id};
+    for(const key of ["number","rarity","expansion","type","hp","weakness","retreat","stage","evolvesFrom","sourceImage","packs"]){
+     const empty=old[key]===undefined||old[key]===null||old[key]===""||old[key]===0;
+     if(empty&&item[key]!==undefined&&item[key]!=="")next[key]=item[key];
+    }
+    if(!Array.isArray(old.attacks)||!old.attacks.length)next.attacks=item.attacks;
+    merged[index]=next;updated++;
+   }else{merged.push(item);added++;}
+  }
+  cards.replace(merged);
+  renderCards();renderDeckBuilder();renderBattleSelect();
+  status.textContent=`日本語カードデータを取得しました（${sourceLabel}）：登録済み ${cards.all().length.toLocaleString()}枚／今回追加 ${added.toLocaleString()}枚・情報更新 ${updated.toLocaleString()}枚。`;
+ }catch(err){
+  const localFile=location.protocol==="file:";
+  const help=localFile?"\n\nこのHTMLをiPhoneのファイルアプリ等から直接開いているため、Safariが外部データ通信を遮断している可能性が高いです。通信先を増やしても解決しない場合があります。HTTPSのWebサイトとして公開してから開く必要があります。":"";
+  status.textContent=`日本語カードデータを取得できませんでした。登録済みカードは保持されています。${err.message||"原因不明のエラー"}${help}`;
+ }finally{if(retry)retry.disabled=false;}
+}
+if($("retry-auto-import"))$("retry-auto-import").onclick=autoRegisterPocketCards;
+function renderDeckBuilder(){const q=value("deck-search").toLowerCase();$("deck-card-list").innerHTML=cards.all().filter(c=>c.name.toLowerCase().includes(q)).map(c=>`<div class="deck-row"><span class="deck-card-label">${cardArt(c,"deck-card-art")} ${esc(c.name)}</span><button data-add="${c.id}">＋</button></div>`).join("")||"<p>先にカードを登録してください。</p>";document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const found=builder.find(x=>x.cardId===b.dataset.add);if(found){if(found.count>=2)return alert("同名カードは最大2枚です");found.count++}else builder.push({cardId:b.dataset.add,count:1});renderBuilderContents()});renderBuilderContents();renderSavedDecks()}
+function renderBuilderContents(){$("deck-content").innerHTML=builder.map((e,i)=>{const c=cards.get(e.cardId);return `<div class="deck-row"><span>${esc(c?.name||"削除済みカード")} × ${e.count}</span><div><button data-minus="${i}" class="secondary">−</button> <button data-plus="${i}">＋</button></div></div>`}).join("")||"<p>カードを追加してください。</p>";const n=builder.reduce((s,e)=>s+e.count,0);$("deck-total").textContent=n+" / 20";$("save-deck").disabled=n!==20;document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{const e=builder[+b.dataset.minus];e.count--;if(!e.count)builder.splice(+b.dataset.minus,1);renderBuilderContents()});document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{const e=builder[+b.dataset.plus];if(e.count<2&&builder.reduce((s,x)=>s+x.count,0)<20)e.count++;renderBuilderContents()})}
+$("deck-search").oninput=renderDeckBuilder;$("clear-deck").onclick=()=>{builder=[];renderBuilderContents()};
+$("save-deck").onclick=()=>{try{decks.saveDeck(value("deck-name"),builder);builder=[];renderDeckBuilder();renderBattleSelect();alert("デッキを保存しました")}catch(err){notify(err)}};
+function renderSavedDecks(){$("saved-decks").innerHTML=decks.all().map(d=>`<div class="deck-row"><b>${esc(d.name)}</b><span>${d.entries.reduce((n,e)=>n+e.count,0)}枚</span><div><button data-load="${d.id}">編集</button> <button class="secondary" data-copy="${d.id}">複製</button> <button class="secondary" data-remove-deck="${d.id}">削除</button></div></div>`).join("")||"<p>保存済みデッキはありません。</p>";document.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const d=decks.get(b.dataset.load);builder=structuredClone(d.entries);$("deck-name").value=d.name;renderBuilderContents();show("decks")});document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{decks.duplicate(b.dataset.copy);renderSavedDecks();renderBattleSelect()});document.querySelectorAll("[data-remove-deck]").forEach(b=>b.onclick=()=>{decks.remove(b.dataset.removeDeck);renderSavedDecks();renderBattleSelect()})}
+function renderBattleSelect(){const opts=decks.all().map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("");$("battle-deck-1").innerHTML=opts;$("battle-deck-2").innerHTML=opts}
+$("start-battle").onclick=()=>{try{const a=decks.expand(value("battle-deck-1"),cards),b=decks.expand(value("battle-deck-2"),cards);if(a.length!==20||b.length!==20)throw Error("各デッキに20枚必要です");engine=new BattleEngine(a,b,value("battle-order"));battleMeta={id:uid(),startedAt:new Date().toISOString(),deckNames:[decks.get(value("battle-deck-1"))?.name||"プレイヤー1デッキ",decks.get(value("battle-deck-2"))?.name||"プレイヤー2デッキ"]};savedBattleId=null;engine.deal();activeSelection=[false,false];benchSelection=[false,false];$("battle-area").classList.remove("hidden");renderSetup();}catch(err){notify(err)}};
+function renderSetup(){$("battle-setup").innerHTML=engine.players.map((p,s)=>`<div class="battle-player"><h3>プレイヤー${s+1}：初期配置</h3><p>バトル場のたねポケモンを選択</p><div class="hand">${p.hand.map((c,i)=>isBasic(c)?`<button data-active="${s},${i}">${esc(c.name)}</button>`:"").join("")}</div><p>ベンチ（最大3匹）</p><div class="hand">${p.hand.map((c,i)=>isBasic(c)?`<button data-bench="${s},${i}">${esc(c.name)}</button>`:"").join("")}</div><p class="hint">${p.active?"バトル場："+esc(p.active.name):"バトル場未選択"} / ベンチ ${p.bench.length}匹</p></div>`).join("");document.querySelectorAll("[data-active]").forEach(b=>b.onclick=()=>{try{const [s,i]=b.dataset.active.split(",").map(Number);engine.placeActive(s,i);renderSetup();checkBattleReady()}catch(err){notify(err)}});document.querySelectorAll("[data-bench]").forEach(b=>b.onclick=()=>{try{const [s,i]=b.dataset.bench.split(",").map(Number);engine.placeBench(s,i);renderSetup();checkBattleReady()}catch(err){notify(err)}})}
+function checkBattleReady(){if(engine.ready()){$("battle-setup").classList.add("hidden");renderBoard()}}
+function persistFinishedBattle(){
+ if(!engine||!battleMeta||savedBattleId===battleMeta.id||(engine.winner===null&&!engine.drawResult))return;
+ const record={...battleMeta,finishedAt:new Date().toISOString(),deckNames:[...battleMeta.deckNames],result:engine.drawResult?"draw":"finished",winner:engine.winner,points:engine.players.map(p=>p.points),log:[...engine.log],turn:engine.turn};
+ saveBattleResult(record);savedBattleId=battleMeta.id;
+}
+function renderAutoComparison(){
+ const host=$("auto-comparison");if(!host)return;const chosen=listAutoResults().filter(r=>autoCompareSelection.has(r.id));
+ if(chosen.length<2){host.innerHTML=`<p class="hint">履歴の「比較」にチェックを2件以上付けると、デッキ成績を比較できます（現在 ${chosen.length} 件）。</p>`;return;}
+ const rows=chosen.slice(0,6).map(r=>`<tr><td>${esc((r.deckNames||[]).join(" vs "))}</td><td>${Number(r.p1WinRate||0).toFixed(1)}%</td><td>${Number(r.p2WinRate||0).toFixed(1)}%</td><td>${Number(r.averageTurns||0).toFixed(1)}</td><td>${Number(r.firstPlayerWinRate||0).toFixed(1)}%</td><td>${Number(r.secondPlayerWinRate||0).toFixed(1)}%</td><td>${r.completed}/${r.requested}</td></tr>`).join("");
+ host.innerHTML=`<div class="table-scroll"><table class="compare-table"><thead><tr><th>デッキ</th><th>P1勝率</th><th>P2勝率</th><th>平均ターン</th><th>先攻勝率</th><th>後攻勝率</th><th>完了/予定</th></tr></thead><tbody>${rows}</tbody></table></div>${chosen.length>6?`<p class="hint">表示は選択した先頭6件までです。</p>`:""}`;
+}
+function makeBar(label,value,max=100){const v=Math.max(0,Math.min(max,Number(value)||0));return `<div class="chart-row"><span>${label}</span><div class="chart-track"><i style="width:${v/max*100}%"></i></div><b>${v.toFixed(1)}%</b></div>`}
+function renderTurnChart(distribution){const entries=Object.entries(distribution||{}).map(([k,v])=>[Number(k),Number(v)]).filter(x=>Number.isFinite(x[0])&&x[1]>0).sort((a,b)=>a[0]-b[0]);if(!entries.length)return "<p class=\"hint\">ターン数データがありません。</p>";const max=Math.max(...entries.map(x=>x[1]));return `<div class="turn-chart">${entries.map(([turn,n])=>`<div class="turn-bar"><i style="height:${Math.max(2,n/max*100)}%"></i><small>${turn}</small><b>${n}</b></div>`).join("")}</div>`}
+function csvCell(value){const text=String(value??"");return `"${text.replace(/"/g,'""')}"`}
+function exportAutoHistoryCsv(){
+ const rows=listAutoResults();if(!rows.length){alert("出力できる自動対戦履歴がありません。");return}
+ const header=["ID","開始日時","終了日時","P1デッキ","P2デッキ","予定回数","完了回数","失敗回数","キャンセル","P1勝利","P2勝利","引き分け","P1勝率(%)","P2勝率(%)","先攻勝率(%)","後攻勝率(%)","平均ターン","最短ターン","最長ターン"];
+ const lines=[header,...rows.map(r=>[r.id,r.startedAt,r.finishedAt,r.deckNames?.[0],r.deckNames?.[1],r.requested,r.completed,r.failed,r.cancelled?"はい":"いいえ",r.p1Wins,r.p2Wins,r.draws,r.p1WinRate,r.p2WinRate,r.firstPlayerWinRate,r.secondPlayerWinRate,r.averageTurns,r.minTurns,r.maxTurns])];
+ const csv="\uFEFF"+lines.map(row=>row.map(csvCell).join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`pokepoke-auto-history-${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
+}
+function renderDeckPerformance(records){
+ const stats=new Map();
+ for(const r of records){
+  const names=r.deckNames||["P1","P2"],completed=Number(r.completed||0),p1=Number(r.p1Wins||0),p2=Number(r.p2Wins||0),draws=Number(r.draws||0),turns=Number(r.averageTurns||0)*completed;
+  for(let side=0;side<2;side++){
+   const name=String(names[side]||`P${side+1}`);if(!stats.has(name))stats.set(name,{name,games:0,wins:0,losses:0,draws:0,turns:0});
+   const x=stats.get(name);x.games+=completed;x.wins+=side===0?p1:p2;x.losses+=side===0?p2:p1;x.draws+=draws;x.turns+=turns;
+  }
+ }
+ const rows=[...stats.values()].sort((a,b)=>b.games-a.games).map(x=>`<tr><td>${esc(x.name)}</td><td>${x.games}</td><td>${x.wins}</td><td>${x.losses}</td><td>${x.draws}</td><td>${(x.wins+x.losses?(x.wins/(x.wins+x.losses)*100):0).toFixed(1)}%</td><td>${(x.games?x.turns/x.games:0).toFixed(1)}</td></tr>`).join("");
+ $("deck-performance-analysis").innerHTML=rows?`<div class="table-scroll"><table class="compare-table"><thead><tr><th>デッキ</th><th>出場試合</th><th>勝利</th><th>敗北</th><th>引分</th><th>勝率※</th><th>平均ターン</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">※勝率は引き分けを除く勝敗確定試合を分母に計算。P1/P2の両方で登場した試合を合算しています。</p>`:"<p class='hint'>集計できる自動対戦履歴がありません。</p>";
+}
+function renderMatchupPerformance(records){
+ const stats=new Map();
+ for(const r of records){const names=r.deckNames||["P1","P2"],key=JSON.stringify(names);if(!stats.has(key))stats.set(key,{a:names[0]||"P1",b:names[1]||"P2",games:0,aWins:0,bWins:0,draws:0,turns:0});const x=stats.get(key);x.games+=Number(r.completed||0);x.aWins+=Number(r.p1Wins||0);x.bWins+=Number(r.p2Wins||0);x.draws+=Number(r.draws||0);x.turns+=Number(r.averageTurns||0)*Number(r.completed||0)}
+ const rows=[...stats.values()].sort((a,b)=>b.games-a.games).map(x=>`<tr><td>${esc(x.a)} vs ${esc(x.b)}</td><td>${x.games}</td><td>${x.aWins}</td><td>${x.bWins}</td><td>${x.draws}</td><td>${(x.games?x.turns/x.games:0).toFixed(1)}</td></tr>`).join("");
+ $("matchup-performance-analysis").innerHTML=rows?`<div class="table-scroll"><table class="compare-table"><thead><tr><th>組み合わせ（P1 vs P2）</th><th>試合数</th><th>P1勝利</th><th>P2勝利</th><th>引分</th><th>平均ターン</th></tr></thead><tbody>${rows}</tbody></table></div>`:"<p class='hint'>集計できる対戦組み合わせがありません。</p>";
+}
+function renderHistory(){
+ const records=listBattleResults(),summary=summarizeBattleResults(records),autoRecords=listAutoResults();
+ const totalCompleted=autoRecords.reduce((n,r)=>n+Number(r.completed||0),0),totalP1=autoRecords.reduce((n,r)=>n+Number(r.p1Wins||0),0),totalP2=autoRecords.reduce((n,r)=>n+Number(r.p2Wins||0),0),totalDraws=autoRecords.reduce((n,r)=>n+Number(r.draws||0),0),totalDecisive=totalP1+totalP2,totalTurns=autoRecords.reduce((n,r)=>n+Number(r.averageTurns||0)*Number(r.completed||0),0);
+ $("auto-history-analysis").innerHTML=autoRecords.length?`<div class="history-stats"><b>保存履歴：${autoRecords.length}件</b><b>完了試合：${totalCompleted.toLocaleString()}戦</b><b>P1勝率：${totalCompleted?(totalP1/totalCompleted*100).toFixed(1):"0.0"}%</b><b>P2勝率：${totalCompleted?(totalP2/totalCompleted*100).toFixed(1):"0.0"}%</b><b>引き分け：${totalDraws.toLocaleString()}戦</b><b>平均ターン：${totalCompleted?(totalTurns/totalCompleted).toFixed(1):"0.0"}</b></div><p class="hint">複数履歴の合算値です。P1/P2勝率は引き分けを含む完了試合数を分母にしています。先攻・後攻勝率は履歴ごとの担当試合数ベースで表示しています。</p>`:"<p class=\"hint\">自動対戦履歴が保存されると、ここに累計分析が表示されます。</p>";
+ $("export-auto-csv").onclick=exportAutoHistoryCsv;
+ renderDeckPerformance(autoRecords);renderMatchupPerformance(autoRecords);
+ $("auto-history-list").innerHTML=autoRecords.map(r=>`<article class="history-entry"><div><label><input type="checkbox" data-auto-compare="${esc(r.id)}" ${autoCompareSelection.has(r.id)?"checked":""}> 比較</label><b>${esc(r.deckNames?.[0]||"P1")} vs ${esc(r.deckNames?.[1]||"P2")}</b><small>${new Date(r.finishedAt||r.startedAt).toLocaleString("ja-JP")} ／ ${r.cancelled?"途中キャンセル":"完了"}</small><small>${r.completed}/${r.requested}戦：P1 ${r.p1Wins}勝・P2 ${r.p2Wins}勝・引き分け ${r.draws}・失敗 ${r.failed||0}</small><small>勝率：P1 ${Number(r.p1WinRate||0).toFixed(1)}% ／ P2 ${Number(r.p2WinRate||0).toFixed(1)}%</small><small>先攻勝率：${Number(r.firstPlayerWinRate||0).toFixed(1)}% ／ 後攻勝率：${Number(r.secondPlayerWinRate||0).toFixed(1)}% ／ 平均${Number(r.averageTurns||0).toFixed(1)}ターン</small></div></article>`).join("")||"<p>自動対戦の集計履歴はありません。</p>";
+ document.querySelectorAll("[data-auto-compare]").forEach(c=>c.onchange=()=>{if(c.checked)autoCompareSelection.add(c.dataset.autoCompare);else autoCompareSelection.delete(c.dataset.autoCompare);renderAutoComparison()});
+ renderAutoComparison();
+ $("history-summary").innerHTML=`<div class="history-stats"><b>対戦数：${summary.total}</b><b>引き分け：${summary.draws}</b><b>プレイヤー1勝利：${summary.p1Wins}</b><b>プレイヤー2勝利：${summary.p2Wins}</b><b>プレイヤー1勝率：${summary.p1WinRate.toFixed(1)}%</b><b>プレイヤー2勝率：${summary.p2WinRate.toFixed(1)}%</b></div><p class="hint">勝率は引き分けを除いた勝敗がついた対戦のみを分母にしています。</p>`;
+ $("history-list").innerHTML=records.map(r=>`<article class="history-entry"><div><b>${esc(r.deckNames?.[0]||"P1")} vs ${esc(r.deckNames?.[1]||"P2")}</b><small>${new Date(r.finishedAt||r.startedAt).toLocaleString("ja-JP")}</small><small>${r.result==="draw"?"引き分け":`プレイヤー${Number(r.winner)+1}の勝利`} ／ ${r.points?.[0]??0} - ${r.points?.[1]??0}ポイント</small></div><div class="actions"><button data-history-detail="${r.id}">詳細</button><button class="secondary" data-history-delete="${r.id}">削除</button></div></article>`).join("")||"<p>保存された対戦履歴はありません。</p>";
+ document.querySelectorAll("[data-history-detail]").forEach(b=>b.onclick=()=>{const r=listBattleResults().find(x=>x.id===b.dataset.historyDetail);if(!r)return;$("history-detail").innerHTML=`<p><b>${esc(r.deckNames?.[0]||"P1")} vs ${esc(r.deckNames?.[1]||"P2")}</b></p><p>${new Date(r.finishedAt||r.startedAt).toLocaleString("ja-JP")} ／ ${r.result==="draw"?"引き分け":`プレイヤー${Number(r.winner)+1}の勝利`}</p><p>最終ポイント：${r.points?.[0]??0} - ${r.points?.[1]??0}</p><ol>${(r.log||[]).map(line=>`<li>${esc(line)}</li>`).join("")}</ol>`});
+ document.querySelectorAll("[data-history-delete]").forEach(b=>b.onclick=()=>{if(confirm("この対戦履歴を削除しますか？")){deleteBattleResult(b.dataset.historyDelete);renderHistory()}});
+ $("clear-history").disabled=!records.length;$("clear-history").onclick=()=>{if(confirm("保存済みの対戦履歴をすべて削除しますか？この操作は取り消せません。")){clearBattleResults();$("history-detail").innerHTML="<p class=\"hint\">履歴の「詳細」を選択してください。</p>";renderHistory()}};
+}
+function renderBoard(){
+ persistFinishedBattle();
+ for(let side=0;side<2;side++)if(engine.pendingPromotions?.[side]&&engine.players[side].bench.length){
+  const names=engine.players[side].bench.map((c,i)=>`${i+1}: ${c.name}`).join("\n");
+  const answer=window.prompt(`プレイヤー${side+1}：バトル場に昇格させるポケモンを選んでください\n${names}\n番号を入力`);
+  const index=Number(answer)-1;
+  if(answer===null||!Number.isInteger(index)||!engine.players[side].bench[index]){notify("昇格先が選択されていません。もう一度選択してください。");return}
+  engine.choosePromotion(side,index);
+ }
+ if(engine.winner!==null||engine.drawResult){$("battle-status").textContent=engine.drawResult?"対戦終了：引き分け":`対戦終了：プレイヤー${engine.winner+1}の勝利`;$("battle-attack").disabled=true;$("battle-end").disabled=true;$("battle-draw").disabled=true;$("battle-energy").disabled=true;}const s=engine.current;const p=engine.players[s];$("energy-target").innerHTML=`<option value="active">バトル場：${esc(p.active?.name||"未配置")}</option>`+p.bench.map((c,i)=>`<option value="bench-${i}">ベンチ：${esc(c.name)}</option>`).join("");$("battle-status").textContent=engine.drawResult?"対戦終了：引き分け":engine.winner!==null?`対戦終了：プレイヤー${engine.winner+1}の勝利`:`プレイヤー${s+1}の${engine.turn}ターン目（先攻：プレイヤー${engine.first+1}）`;$("battle-board").innerHTML=engine.players.map((p,i)=>`<div class="battle-player"><h3>プレイヤー${i+1} ${i===s?"（手番）":""} / ${p.points}ポイント</h3><div class="battle-zones"><div class="zone">バトル場<br>${p.active?cardArt(p.active,"battle-card-art"):""}<b>${esc(p.active?.name||"未配置")}</b><br><small>HP：${p.active?Math.max(0,Number(p.active.hp||0)-Number(p.active._damage||0))+" / "+p.active.hp:"-"}</small><br><small>エネルギー：${engine.energiesFor(i,"active").join("・")||"なし"}</small><br><small>どうぐ：${esc(p.active?.toolName||"なし")}</small><br><small>特殊状態：${esc((p.active?.specialConditions||[]).join("・")||"なし")}</small></div><div class="zone">ベンチ<br>${p.bench.map((c,j)=>`${cardArt(c,"battle-card-art-inline")}${esc(c.name)} <small>(${engine.energiesFor(i,"bench-"+j).join("・")||"エネルギーなし"} / どうぐ：${esc(c.toolName||"なし")} / 状態：${esc((c.specialConditions||[]).join("・")||"なし")})</small>`).join(" / ")||"なし"}</div></div><p class="hint">スタジアム：${esc(p.stadium?.name||"なし")}</p><p class="hint">手札：${i===s?p.hand.map(c=>esc(c.name)).join("、"):p.hand.length+"枚（非公開）"} / 山札：${p.deck.length}枚</p></div>`).join("");$("battle-draw").disabled=engine.players[s].hasDrawn||(engine.winner!==null||engine.drawResult);$("battle-energy").disabled=(engine.winner!==null||engine.drawResult)||engine.energyAttachedThisTurn||(engine.turn===1&&s===engine.first);$("battle-end").disabled=!engine.players[s].hasDrawn||(engine.winner!==null||engine.drawResult);$("battle-attack").disabled=!engine.canAttack(s)||(engine.winner!==null||engine.drawResult);
+ const pNow=engine.players[s];
+ // 手番プレイヤーの手札から、たねポケモンをベンチに出す操作を用意する。
+ const basicInHand=pNow.hand.map((c,i)=>({c,i})).filter(x=>isBasic(x.c));
+ $("hand-bench-card").innerHTML=basicInHand.map(x=>`<option value="${x.i}">${esc(x.c.name)}</option>`).join("")||'<option value="">ベンチに出せるたねポケモンなし</option>';
+ $("hand-bench-card").disabled=!basicInHand.length||pNow.bench.length>=3||!pNow.hasDrawn||(engine.winner!==null||engine.drawResult);
+ $("play-basic-bench").disabled=$("hand-bench-card").disabled;
+ $("battle-log").innerHTML=engine.log.slice(-80).map(line=>`<li>${esc(line)}</li>`).join("");
+ $("retreat-target").innerHTML=pNow.bench.map((c,i)=>`<option value="bench-${i}">${esc(c.name)}（にげるコスト ${Number(c.retreat||0)}）</option>`).join("")||'<option value="">ベンチポケモンなし</option>';
+ $("battle-retreat").disabled=!pNow.hasDrawn||engine.retreatedThisTurn||!pNow.active||!pNow.bench.length||(engine.winner!==null||engine.drawResult)||engine.energiesFor(s,"active").length<Number(pNow.active?.retreat||0);
+ const abilityOptions=[...(pNow.active?[{slot:"active",c:pNow.active,label:`バトル場：${pNow.active.name}`}]:[]),...pNow.bench.map((c,i)=>({slot:`bench-${i}`,c,label:`ベンチ：${c.name}`}))].filter(x=>x.c.abilityType);
+ $("ability-choice").innerHTML=abilityOptions.map(x=>`<option value="${x.slot}">${esc(x.label)}／${esc(x.c.abilityName||"特性")}</option>`).join("")||'<option value="">使用できる特性なし</option>';
+ $("battle-use-ability").disabled=!abilityOptions.some(x=>engine.canUseAbility(x.slot))||(engine.winner!==null||engine.drawResult);
+ const selectedAbility=abilityOptions.find(x=>x.slot===$("ability-choice").value)||abilityOptions[0];
+ if(selectedAbility)$("ability-choice").value=selectedAbility.slot;
+ const abilityTargets=[...(pNow.active?[{slot:"active",c:pNow.active,label:`バトル場：${pNow.active.name}`}]:[]),...pNow.bench.map((c,i)=>({slot:`bench-${i}`,c,label:`ベンチ：${c.name}`}))];
+ $("ability-target").innerHTML=abilityTargets.map(x=>`<option value="${x.slot}">${esc(x.label)}</option>`).join("")||'<option value="">対象なし</option>';
+ const abilityType=selectedAbility?.c.abilityType||"";
+ $("ability-target").disabled=!(abilityType==="attach_energy_to_selected"||abilityType==="move_energy_to_selected");
+ const selectedEffectId=value("effect-card");
+ const effectCards=pNow.hand.map((c,i)=>({c,i})).filter(x=>/博士の研究|モンスターボール|ナツメ|アカギ|イリマ/.test(String(x.c.name||""))||x.c.kind==="ポケモンのどうぐ"||x.c.kind==="スタジアム");
+ $("effect-card").innerHTML=effectCards.map(x=>`<option value="${x.i}">${esc(x.c.name)}</option>`).join("")||'<option value="">使用可能な効果カードなし</option>';
+ if(effectCards.some(x=>String(x.i)===selectedEffectId))$("effect-card").value=selectedEffectId;
+ const chosenEffect=effectCards.find(x=>String(x.i)===$("effect-card").value)||effectCards[0];
+ const effectName=String(chosenEffect?.c.name||"");let effectTargets=[];
+ if(effectName.includes("ナツメ"))effectTargets=engine.players[1-s].bench.map((c,i)=>({v:`bench-${i}`,t:`相手ベンチ：${c.name}`}));
+ if(effectName.includes("アカギ"))effectTargets=engine.players[1-s].bench.map((c,i)=>({v:`bench-${i}`,t:`相手ベンチ：${c.name}（${c._damage||0}ダメージ）`})).filter((x)=>{const i=Number(x.v.slice(6));return Number(engine.players[1-s].bench[i]._damage||0)>0});
+ if(effectName.includes("イリマ")){const own=[...(pNow.active?[{v:"active",c:pNow.active,t:`バトル場：${pNow.active.name}`}]:[]),...pNow.bench.map((c,i)=>({v:`bench-${i}`,c,t:`ベンチ：${c.name}`}))];effectTargets=own.filter(x=>Number(x.c._damage||0)>0&&(x.c.type==="無色"||x.c.type==="Colorless"));}
+ if(chosenEffect?.c.kind==="ポケモンのどうぐ")effectTargets=[...(pNow.active?[{v:"active",t:`バトル場：${pNow.active.name}`}]:[]),...pNow.bench.map((c,i)=>({v:`bench-${i}`,t:`ベンチ：${c.name}`}))];
+ $("effect-target").innerHTML=effectTargets.map(x=>`<option value="${x.v}">${esc(x.t)}</option>`).join("")||'<option value="">対象選択不要／対象なし</option>';
+ $("battle-use-card").disabled=!chosenEffect||(engine.winner!==null||engine.drawResult);
+ const attackList=(pNow.active?.attacks?.length?pNow.active.attacks:(pNow.active?.attack?[pNow.active.attack]:[]));$("battle-attack-choice").innerHTML=attackList.map((a,i)=>`<option value="${i}">${esc(a.name||`ワザ${i+1}`)}：${Number(a.damage||0)}ダメージ / 必要${Number(a.cost||0)}エネ / トラッシュ${Number(a.discard||0)}</option>`).join("")||'<option value="">使用できるワザなし</option>';const opp=engine.players[1-s];$("attack-target").innerHTML=opp.bench.map((c,i)=>`<option value="bench-${i}">相手ベンチ：${esc(c.name)}</option>`).join("")||'<option value="">相手ベンチなし</option>';$("battle-attack") .disabled=!attackList.some((a,i)=>engine.canAttack(s,i))||(engine.winner!==null||engine.drawResult);$("evolve-card").innerHTML=pNow.hand.map((c,i)=>c.stage==="stage1"||c.stage==="stage2"?`<option value="${i}">${esc(c.name)}（${esc(c.evolvesFrom||"進化元未設定")}から）</option>`:"").join("")||'<option value="">進化カードなし</option>';
+ const targets=[...(pNow.active?[{slot:"active",card:pNow.active,label:`バトル場：${pNow.active.name}`}]:[]),...pNow.bench.map((c,i)=>({slot:`bench-${i}`,card:c,label:`ベンチ：${c.name}`}))];$("evolve-target").innerHTML=targets.map(t=>`<option value="${t.slot}">${esc(t.label)}</option>`).join("");$("battle-evolve").disabled=!pNow.hasDrawn||!pNow.hand.some(c=>(c.stage==="stage1"||c.stage==="stage2")&&targets.some(t=>engine.canEvolve(c,t.card,s)));
+}
+$("play-basic-bench").onclick=()=>{try{if(engine.winner!==null||engine.drawResult)throw Error("対戦は終了しています");engine.placeBench(engine.current,Number(value("hand-bench-card")));renderBoard()}catch(err){notify(err)}};
+$("battle-draw").onclick=()=>{try{engine.draw();renderBoard()}catch(err){notify(err)}};$("battle-retreat").onclick=()=>{try{engine.retreat(value("retreat-target"));renderBoard()}catch(err){notify(err)}};$("battle-energy").onclick=()=>{try{engine.attachEnergy(value("energy-type"),value("energy-target"));renderBoard()}catch(err){notify(err)}};$("battle-end").onclick=()=>{try{engine.endTurn();renderBoard()}catch(err){notify(err)}};
+$("battle-attack").onclick=()=>{try{const result=engine.attack(Number(value("battle-attack-choice")||0),value("attack-target"));renderBoard();if(result.draw)alert("引き分けです");else if(result.winner!==null)alert(`プレイヤー${result.winner+1}の勝利です`)}catch(err){notify(err)}};
+$("effect-card").onchange=renderBoard;
+$("battle-use-ability").onclick=()=>{try{engine.useAbility(value("ability-choice"),value("ability-target"));renderBoard()}catch(err){notify(err)}};
+$("battle-use-card").onclick=()=>{try{engine.useCard(Number(value("effect-card")),value("effect-target"));renderBoard()}catch(err){notify(err)}};
+$("battle-evolve").onclick=()=>{try{engine.evolve(value("evolve-card"),value("evolve-target"));renderBoard()}catch(err){notify(err)}};
+
+$("auto-start").onclick=async()=>{
+ if(autoRunning)return;
+ try{
+  const count=Number(value("auto-count"));if(!Number.isInteger(count)||count<1||count>10000)throw Error("対戦回数は1〜10,000の整数で指定してください");
+  const idA=value("battle-deck-1"),idB=value("battle-deck-2");const a=decks.expand(idA,cards),b=decks.expand(idB,cards);
+  if(a.length!==20||b.length!==20)throw Error("各デッキに20枚必要です");
+  autoRunning=true;autoCancelRequested=false;$("auto-start").disabled=true;$("auto-cancel").disabled=false;$("auto-progress").textContent=`準備中：0 / ${count}`;$("auto-result").innerHTML="";
+  const result=await simulateBatch(a,b,count,{order:value("auto-order"),shouldCancel:()=>autoCancelRequested,onProgress:p=>{$("auto-progress").textContent=`進行中：${p.completed.toLocaleString()} / ${count.toLocaleString()}（${p.percent.toFixed(1)}%）｜CPU A ${p.p1Wins}勝・CPU B ${p.p2Wins}勝・引き分け ${p.draws}`}});
+  const record={id:uid(),startedAt:new Date().toISOString(),finishedAt:new Date().toISOString(),deckNames:[decks.get(idA)?.name||"P1",decks.get(idB)?.name||"P2"],requested:count,completed:result.completed,failed:result.failed,cancelled:result.cancelled,p1Wins:result.p1Wins,p2Wins:result.p2Wins,draws:result.draws,p1WinRate:result.p1WinRate,p2WinRate:result.p2WinRate,drawRate:result.drawRate,p1Starts:result.p1Starts,p2Starts:result.p2Starts,firstPlayerWins:result.firstPlayerWins,secondPlayerWins:result.secondPlayerWins,firstPlayerLosses:result.firstPlayerLosses,secondPlayerLosses:result.secondPlayerLosses,firstPlayerWinRate:result.firstPlayerWinRate,secondPlayerWinRate:result.secondPlayerWinRate,averageTurns:result.averageTurns,minTurns:result.minTurns,maxTurns:result.maxTurns,turnDistribution:result.turnDistribution,averageP1Points:result.averageP1Points,averageP2Points:result.averageP2Points,sampleLogs:result.logs,errors:result.errors};saveAutoResult(record);
+ $("auto-progress").textContent=result.cancelled?`キャンセル：${result.completed}戦完了・${result.failed}戦失敗（予定${count}戦）`:`完了：${result.completed.toLocaleString()}戦・${result.failed}戦失敗（予定${count.toLocaleString()}戦）`;
+ $("auto-result").innerHTML=`<div class="history-stats"><b>CPU A：${result.p1Wins}勝（${result.p1WinRate.toFixed(1)}%）</b><b>CPU B：${result.p2Wins}勝（${result.p2WinRate.toFixed(1)}%）</b><b>引き分け：${result.draws}（${result.drawRate.toFixed(1)}%）</b></div><p>平均獲得ポイント：P1 ${result.averageP1Points.toFixed(2)} ／ P2 ${result.averageP2Points.toFixed(2)}</p><div class="history-stats"><b>先攻勝率：${result.firstPlayerWinRate.toFixed(1)}%（${result.firstPlayerWins}勝）</b><b>後攻勝率：${result.secondPlayerWinRate.toFixed(1)}%（${result.secondPlayerWins}勝）</b><b>P1先攻：${result.p1Starts}回</b><b>P2先攻：${result.p2Starts}回</b><b>平均ターン数：${result.averageTurns.toFixed(1)}</b><b>最短／最長：${result.minTurns??0}／${result.maxTurns}ターン</b></div><p>失敗した対戦：${result.failed}戦</p><p class="hint">P1/P2勝率は完了試合数（引き分けを含む）を分母にしています。先攻/後攻勝率は、それぞれ先攻・後攻を担当した試合のうち引き分けを除いた勝率です。サンプルログは最大100件です。</p><h4>勝率グラフ</h4><div class="chart-panel">${makeBar("P1デッキ",result.p1WinRate)}${makeBar("P2デッキ",result.p2WinRate)}${makeBar("先攻側",result.firstPlayerWinRate)}${makeBar("後攻側",result.secondPlayerWinRate)}</div><h4>対戦ターン数の分布</h4>${renderTurnChart(result.turnDistribution)}`;
+ }catch(err){notify(err)}finally{autoRunning=false;$("auto-start").disabled=false;$("auto-cancel").disabled=true}
+};
+$("auto-cancel").onclick=()=>{if(autoRunning){autoCancelRequested=true;$("auto-progress").textContent+="（停止処理中…）"}};
+renderCards();renderDeckBuilder();renderBattleSelect();
+autoRegisterPocketCards();
+
+};
+__mods["deck-manager.js"]=(module,exports,__require)=>{
+const {load,save,decksKey,uid}=__require("storage.js");
+class DeckManager{
+ constructor(){this.decks=load(decksKey,[])}
+ all(){return [...this.decks]}
+ get(id){return this.decks.find(d=>d.id===id)}
+ saveDeck(name,entries,id=null){const count=entries.reduce((n,e)=>n+e.count,0);if(count!==20)throw new Error("デッキは20枚にしてください");for(const e of entries){if(e.count<1||e.count>2)throw new Error("同名カードは最大2枚です")}
+ const deck={id:id||uid(),name:name.trim()||"名称未設定デッキ",entries,updatedAt:new Date().toISOString()};const i=this.decks.findIndex(d=>d.id===deck.id);if(i<0)this.decks.push(deck);else this.decks[i]=deck;this.persist();return deck}
+ remove(id){this.decks=this.decks.filter(d=>d.id!==id);this.persist()}
+ duplicate(id){const d=this.get(id);if(!d)return;return this.saveDeck(d.name+" のコピー",structuredClone(d.entries))}
+ expand(id,cardDb){const d=this.get(id);if(!d)throw new Error("デッキがありません");return d.entries.flatMap(e=>Array.from({length:e.count},()=>cardDb.get(e.cardId)).filter(Boolean).map(c=>({...c})))}
+ persist(){save(decksKey,this.decks)}
+}
+exports.DeckManager=DeckManager;
+
+};
+__mods["card-db.js"]=(module,exports,__require)=>{
+const {load,save,cardKey,uid}=__require("storage.js");
+const CARD_KINDS = ["ポケモン","グッズ","サポート","ポケモンのどうぐ","スタジアム"];
+const STAGES = ["basic","stage1","stage2","none"];
+const MAX_IMAGE_CHARS = 8_000_000;
+
+class CardDatabase {
+  constructor(){
+    const stored=load(cardKey,[]);
+    this.cards=Array.isArray(stored)?stored.map(c=>this.normalize(c)):[];
+    // これまでの会話で仕様が確定したカードを初期登録する。
+    // 既存データは保持し、カード番号＋名前が未登録のものだけ追加する。
+    const seeds = [
+      {name:"パモ",number:"C1-048",kind:"ポケモン",stage:"basic",type:"雷",hp:40,retreat:0,attacks:[{name:"エレキキック",cost:1,costTypes:["雷"],damage:20}],implementationStatus:"partial",implementationNote:"ユーザー提供情報を登録。弱点は未確認。"},
+      {name:"パーモット",number:"C1-050",kind:"ポケモン",stage:"stage1",evolvesFrom:"パモ",type:"雷",hp:120,retreat:1,abilityName:"でんきづくり",abilityType:"attach_lightning_to_active",abilityEnergyType:"雷",attacks:[{name:"マッハボルト",cost:1,costTypes:["雷"],damage:50}],implementationStatus:"partial",implementationNote:"特性はバトル場に雷エネルギー1個を付ける処理として登録。弱点は未確認。"},
+      {name:"ピカチュウex",number:"C1-043",kind:"ポケモン",stage:"basic",type:"雷",hp:120,retreat:1,attacks:[{name:"ピカパンチ",cost:1,costTypes:["無色"],damage:30},{name:"ワザ名未確認",cost:3,costTypes:["無色"],damage:130,discard:2}],implementationStatus:"partial",implementationNote:"2つ目のワザ名は未確認のため仮登録。でんきだま等の追加効果は未設定。"},
+      {name:"ポッチャマex",number:"C2-025",kind:"ポケモン",stage:"basic",type:"水",hp:120,retreat:1,attacks:[{name:"ワザ名未確認",cost:1,costTypes:["水"],damage:40}],officialText:"ワザの効果：ベンチに水エネルギー1個を付ける（詳細な対象条件は未確認）。",implementationStatus:"partial",implementationNote:"ワザ名と効果の細部は未確認。"},
+      {name:"ルギアex",number:"C2-079",kind:"ポケモン",stage:"basic",type:"無色",hp:150,retreat:2,attacks:[{name:"カッターウインド",cost:3,costTypes:["無色"],damage:50},{name:"わだつみのあらし",cost:4,costTypes:["無色"],damage:200,discard:4}],implementationStatus:"partial",implementationNote:"2つ目のワザは全エネルギーをトラッシュする処理を4個として仮登録。"},
+      {name:"アカギ",kind:"サポート",stage:"none",officialText:"ダメージを受けている相手のベンチポケモンを1匹選び、バトル場と入れ替える。",implementationStatus:"supported",implementationNote:"対象選択を含む基本処理に対応。"},
+      {name:"イリマ",kind:"サポート",stage:"none",officialText:"ダメージを受けている自分の無色ポケモンを1匹選び、手札に戻す。",implementationStatus:"supported",implementationNote:"対象選択を含む基本処理に対応。"},
+      {name:"ナツメ",kind:"サポート",stage:"none",officialText:"相手のバトル場とベンチポケモンを入れ替える。入れ替えるポケモンは相手が選ぶ。",implementationStatus:"supported",implementationNote:"相手ベンチの選択UIで処理。"},
+      {name:"ブロワー",kind:"グッズ",stage:"none",officialText:"お互いのポケモンのどうぐ・場のスタジアムから1枚選び、トラッシュする。",implementationStatus:"unsupported",implementationNote:"両プレイヤーのどうぐ・スタジアムを選択してトラッシュする処理は未実装。"},
+      {name:"セレナの選択",kind:"サポート",stage:"none",officialText:"自分の山札の上から3枚を見て、その中から1枚を手札に加える。残りの処理は要確認。",implementationStatus:"unsupported",implementationNote:"山札上3枚の選択処理は未実装。残りカードの戻し方も未確認。"},
+      {name:"モノマネ娘",kind:"サポート",stage:"none",officialText:"自分の手札を山札に戻し、相手の手札と同じ枚数を引く。",implementationStatus:"unsupported",implementationNote:"手札を戻して引き直す処理は未実装。"},
+      {name:"カナリィ",kind:"サポート",stage:"none",officialText:"山札から雷タイプのたねポケモンを2枚手札に加える。",implementationStatus:"unsupported",implementationNote:"タイプ指定サーチ処理は未実装。"},
+      {name:"ふしぎなアメ",kind:"グッズ",stage:"none",officialText:"手札の2進化ポケモンを、対応するたねポケモンにのせて進化させる。自分の最初の番と、出したばかりのポケモンには使えない。",implementationStatus:"unsupported",implementationNote:"2進化への直接進化処理は未実装。"},
+      {name:"しんかのきせき",kind:"ポケモンのどうぐ",stage:"none",effectType:"tool_reduce_20",officialText:"たねポケモンが相手のワザから受けるダメージを-20する。",implementationStatus:"partial",implementationNote:"どうぐのダメージ軽減として登録。たねポケモン限定条件は要確認。"},
+      {name:"ぎんいろのはね",kind:"ポケモンのどうぐ",stage:"none",officialText:"トラッシュの水エネルギーを最大2個ルギアexにつける。",implementationStatus:"unsupported",implementationNote:"トラッシュからエネルギーを回収して付ける処理は未実装。"},
+      {name:"でんきだま",kind:"ポケモンのどうぐ",stage:"none",effectType:"tool_damage_plus_30",officialText:"ピカチュウexの相手バトル場へのワザダメージを+30する。",implementationStatus:"partial",implementationNote:"どうぐのダメージ加算として登録。ピカチュウex限定条件は要確認。"},
+      {name:"いやしの海辺",kind:"スタジアム",stage:"none",effectType:"stadium_heal_water_20",officialText:"お互いのターン終了時、水エネルギーがついているポケモンを20回復する。",implementationStatus:"supported",implementationNote:"ターン終了時の水エネルギー付きポケモン回復に対応。"},
+      {name:"はじまりの平原",kind:"スタジアム",stage:"none",officialText:"場のたねポケモンのHPを+20する。",implementationStatus:"unsupported",implementationNote:"場のたねポケモンの最大HPを増やす処理は未実装。"},
+      {name:"モンスターボール",kind:"グッズ",stage:"none",officialText:"山札からたねポケモンを1枚ランダムに手札に加える。",implementationStatus:"supported",implementationNote:"たねポケモンをランダムにサーチする処理に対応。"},
+      {name:"博士の研究",kind:"サポート",stage:"none",officialText:"自分の山札を2枚引く。",implementationStatus:"supported",implementationNote:"2枚ドロー処理に対応。"}
+    ];
+    let changed=false;
+    for(const seed of seeds){
+      if(!this.cards.some(c=>(seed.number&&c.number===seed.number&&c.name===seed.name)||(!seed.number&&c.name===seed.name&&c.kind===seed.kind))){
+        this.cards.push(this.normalize(seed));changed=true;
+      }
+    }
+    if(changed)this.persist();
+  }
+  all(){return [...this.cards]}
+  get(id){return this.cards.find(c=>c.id===id)}
+  normalize(card={}){
+    const c={...card};
+    c.id=c.id||uid();
+    c.name=String(c.name||"").trim();
+    c.number=String(c.number||"").trim();
+    c.kind=CARD_KINDS.includes(c.kind)?c.kind:"ポケモン";
+    c.stage=STAGES.includes(c.stage)?c.stage:(c.kind==="ポケモン"?"basic":"none");
+    c.evolvesFrom=String(c.evolvesFrom||"").trim();
+    c.type=String(c.type||"").trim();
+    c.hp=Math.max(0,Number(c.hp)||0);
+    c.weakness=String(c.weakness||"").trim();
+    c.retreat=Math.max(0,Number(c.retreat)||0);
+    c.rarity=String(c.rarity||"").trim();
+    c.expansion=String(c.expansion||"").trim();
+    c.illustrator=String(c.illustrator||"").trim();
+    c.attacks=Array.isArray(c.attacks)?c.attacks.slice(0,2).map(a=>({
+      ...a,name:String(a.name||"").trim(),cost:Math.max(0,Number(a.cost)||0),
+      costTypes:Array.isArray(a.costTypes)?a.costTypes.map(String):[],
+      damage:Math.max(0,Number(a.damage)||0),discard:Math.max(0,Number(a.discard)||0),
+      bonusDamage:Math.max(0,Number(a.bonusDamage)||0),effectType:String(a.effectType||"")
+    })).filter(a=>a.name):[];
+    c.image=typeof c.image==="string"?c.image:"";
+    c.implementationStatus=["unreviewed","partial","supported","unsupported"].includes(c.implementationStatus)?c.implementationStatus:((c.attacks?.length||c.attack||c.abilityType||c.effectType||c.evolutionEffectType)?"partial":"unreviewed");
+    c.implementationNote=String(c.implementationNote||"");
+    c.officialText=String(c.officialText||c.effect||"");
+    c.updatedAt=c.updatedAt||new Date().toISOString();
+    return c;
+  }
+  validate(card,{ignoreId=null}={}){
+    const errors=[];
+    if(!card.name)errors.push("カード名を入力してください。");
+    if(card.name.length>80)errors.push("カード名は80文字以内にしてください。");
+    if(card.number.length>40)errors.push("カード番号は40文字以内にしてください。");
+    if(!CARD_KINDS.includes(card.kind))errors.push("カードの種類が正しくありません。");
+    if(card.kind==="ポケモン"){
+      if(!card.type)errors.push("ポケモンのタイプを入力してください。");
+      if(!(card.hp>0&&card.hp<=999))errors.push("ポケモンのHPは1〜999で入力してください。");
+      if(card.stage!=="basic"&&!card.evolvesFrom)errors.push("進化ポケモンは進化元カード名を入力してください。");
+    }
+    if(card.retreat>5)errors.push("にげるエネルギーは5以下にしてください。");
+    if(card.attacks.length>2)errors.push("ワザは2つまで登録できます。");
+    if(card.image.length>MAX_IMAGE_CHARS)errors.push("画像データが大きすぎます。画像を縮小してから登録してください。");
+    if(card.number&&this.cards.some(c=>c.id!==ignoreId&&c.number===card.number&&c.name!==card.name)){
+      // 同じ番号の別名カードは警告相当。再録等もあるため登録は許可する。
+    }
+    return errors;
+  }
+  upsert(card){
+    const item=this.normalize({...card,id:card.id||uid()});
+    const errors=this.validate(item,{ignoreId:item.id});
+    if(errors.length)throw new Error(errors.join("\n"));
+    const i=this.cards.findIndex(c=>c.id===item.id);
+    if(i<0)this.cards.push(item);else this.cards[i]=item;
+    this.persist();return item;
+  }
+  remove(id){this.cards=this.cards.filter(c=>c.id!==id);this.persist()}
+  persist(){save(cardKey,this.cards)}
+  replace(cards){
+    if(!Array.isArray(cards))throw new Error("カードデータは配列である必要があります。");
+    const normalized=cards.map(c=>this.normalize(c));
+    const errors=normalized.flatMap((c,i)=>this.validate(c,{ignoreId:c.id}).map(e=>`${i+1}件目「${c.name||"名称未設定"}」：${e}`));
+    if(errors.length)throw new Error(errors.slice(0,12).join("\n")+(errors.length>12?`
+ほか${errors.length-12}件`:""));
+    this.cards=normalized;this.persist();
+  }
+  export(){return JSON.stringify({schemaVersion:2,exportedAt:new Date().toISOString(),cards:this.cards},null,2)}
+  import(raw,{mode="replace"}={}){
+    const parsed=Array.isArray(raw)?raw:(raw?.cards||raw?.cardDatabase||raw?.data);
+    if(!Array.isArray(parsed))throw new Error("カード配列が見つかりません。");
+    if(parsed.length>5000)throw new Error("一度に読み込めるカードは5,000枚までです。");
+    const incoming=parsed.map(c=>this.normalize(c));
+    const errors=incoming.flatMap((c,i)=>this.validate(c).map(e=>`${i+1}件目「${c.name||"名称未設定"}」：${e}`));
+    if(errors.length)throw new Error(errors.slice(0,12).join("\n")+(errors.length>12?`
+ほか${errors.length-12}件`:""));
+    if(mode==="merge"){
+      const merged=[...this.cards];
+      for(const c of incoming){const index=merged.findIndex(old=>old.id===c.id||(c.number&&old.number===c.number&&old.name===c.name));if(index>=0)merged[index]={...merged[index],...c,id:merged[index].id};else merged.push(c)}
+      this.cards=merged;
+    }else this.cards=incoming;
+    this.persist();return incoming.length;
+  }
+}
+
+exports.CardDatabase=CardDatabase;
+
+};
+__mods["storage.js"]=(module,exports,__require)=>{
+const KEYS={cards:"pokesim.cards.v1",decks:"pokesim.decks.v1",history:"pokesim.history.v1"};
+function load(key,fallback=[]){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function save(key,value){localStorage.setItem(key,JSON.stringify(value))}
+const cardKey=KEYS.cards,decksKey=KEYS.decks,historyKey=KEYS.history;
+function uid(){return globalThis.crypto?.randomUUID?.()??("id-"+Date.now()+"-"+Math.random().toString(16).slice(2))}
+function saveBattleResult(record){const history=load(historyKey,[]);if(history.some(x=>x.id===record.id))return history;history.unshift(record);save(historyKey,history);return history}
+function listBattleResults(){return load(historyKey,[])}
+function deleteBattleResult(id){const next=listBattleResults().filter(x=>x.id!==id);save(historyKey,next);return next}
+function clearBattleResults(){save(historyKey,[]);return []}
+function summarizeBattleResults(records=listBattleResults()){
+ const result={total:records.length,draws:0,p1Wins:0,p2Wins:0,p1Losses:0,p2Losses:0};
+ for(const r of records){if(r.result==="draw")result.draws++;else if(r.winner===0){result.p1Wins++;result.p2Losses++}else if(r.winner===1){result.p2Wins++;result.p1Losses++}}
+ const decisive=result.p1Wins+result.p2Wins;result.p1WinRate=decisive?result.p1Wins/decisive*100:0;result.p2WinRate=decisive?result.p2Wins/decisive*100:0;return result;
+}
+const autoHistoryKey='pokesim.autoHistory.v1';
+function saveAutoResult(record){const history=load(autoHistoryKey,[]);history.unshift(record);save(autoHistoryKey,history.slice(0,100));return history}
+function listAutoResults(){return load(autoHistoryKey,[])}
+
+exports.load=load;
+exports.save=save;
+exports.uid=uid;
+exports.saveBattleResult=saveBattleResult;
+exports.listBattleResults=listBattleResults;
+exports.deleteBattleResult=deleteBattleResult;
+exports.clearBattleResults=clearBattleResults;
+exports.summarizeBattleResults=summarizeBattleResults;
+exports.saveAutoResult=saveAutoResult;
+exports.listAutoResults=listAutoResults;
+exports.cardKey=cardKey;
+exports.decksKey=decksKey;
+exports.historyKey=historyKey;
+
+};
+__mods["battle-engine.js"]=(module,exports,__require)=>{
+function isBasic(c){return c?.stage==="basic"||c?.isBasic===true||String(c?.category||"").includes("たね")}
+function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pointsForPokemon(card){
+ const text=`${card?.name||""} ${card?.category||""}`.toLowerCase();
+ if(card?.isMegaEx||card?.exKind==="mega"||text.includes("メガ")&&text.includes("ex"))return 3;
+ if(card?.isEx||card?.exKind==="ex"||/\bex\b/.test(text)||String(card?.name||"").includes("ex"))return 2;
+ return 1;
+}
+class BattleEngine{
+ constructor(deckA,deckB,order="coin"){this.players=[this.makePlayer(deckA),this.makePlayer(deckB)];this.first=order==="coin"?(Math.random()<.5?0:1):Number(order);this.current=this.first;this.turn=1;this.started=false;this.energyAttachedThisTurn=false;this.attackUsedThisTurn=false;this.supportUsedThisTurn=false;this.retreatedThisTurn=false;this.winner=null;this.drawResult=false;this.log=[];this.usedAbilitiesThisTurn=new Set();this.pendingPromotions=[false,false]}
+ makePlayer(cards){return {deck:shuffle(cards),hand:[],active:null,bench:[],energyAttached:false,hasDrawn:false,attachedEnergy:{},energyZone:"雷",points:0,stadium:null}}
+ getPokemon(side,slot){const p=this.players[side];if(slot==="active")return p.active;const index=Number(slot.replace("bench-",""));return p.bench[index]||null}
+ attachEnergy(type,targetSlot){const p=this.players[this.current];if(!p.hasDrawn)throw new Error("先にターン開始時のドローをしてください");if(this.energyAttachedThisTurn)throw new Error("通常エネルギーは1ターンに1回です");if(this.turn===1&&this.current===this.first)throw new Error("先攻1ターン目は通常エネルギーを付けられません");const target=this.getPokemon(this.current,targetSlot);if(!target)throw new Error("エネルギーを付けるポケモンを選んでください");const key=target._battleId||(target._battleId=`${this.current}-${Math.random().toString(36).slice(2)}`);this.players[this.current].attachedEnergy[key]??=[];this.players[this.current].attachedEnergy[key].push(type);this.energyAttachedThisTurn=true;this.note(`プレイヤー${this.current+1}が${type}エネルギーを${target.name}に付けました`);return target}
+ energiesFor(side,slot){const target=this.getPokemon(side,slot);if(!target)return [];const key=target._battleId;return key?this.players[side].attachedEnergy[key]||[]:[]}
+
+ note(message){this.log.push(message)}
+ deal(){for(let p of this.players){let found=false;for(let n=0;n<100;n++){p.deck=shuffle(p.deck.concat(p.hand));p.hand=[];p.hand=p.deck.splice(0,5);if(p.hand.some(isBasic)){found=true;break}}if(!found)throw new Error("たねポケモンを含む初期手札を用意できません")}
+ this.started=true;this.note("両プレイヤーに初期手札5枚を配布しました。");return this.players.map(p=>p.hand)}
+ placeActive(side,index){const p=this.players[side],c=p.hand[index];if(!isBasic(c))throw new Error("バトル場にはたねポケモンを選んでください");p.active={...c,_enteredTurn:-1,_evolvedTurn:-1,_damage:0};p.hand.splice(index,1);this.note(`プレイヤー${side+1}が${c.name}をバトル場に配置しました`)}
+ placeBench(side,index){const p=this.players[side],c=p.hand[index];if(!p.active)throw new Error("先にバトル場を選んでください");if(p.bench.length>=3)throw new Error("ベンチは最大3匹です");if(!isBasic(c))throw new Error("初期ベンチにはたねポケモンを選んでください");p.bench.push({...c,_enteredTurn:-1,_evolvedTurn:-1,_damage:0});p.hand.splice(index,1);this.note(`プレイヤー${side+1}が${c.name}をベンチに配置しました`)}
+ ready(){return this.players.every(p=>p.active)}
+ draw(){const p=this.players[this.current];if(p.hasDrawn)throw new Error("このターンは既にドローしています");if(p.deck.length)p.hand.push(p.deck.pop());p.hasDrawn=true;this.note(`プレイヤー${this.current+1}がカードを1枚引きました`)}
+ // attachEnergy(type, targetSlot) is implemented above.
+ canEvolve(card,target,side=this.current){
+  if(!card||!target||!this.players[side].hasDrawn)return false;
+  const stage={basic:0,stage1:1,stage2:2};
+  const from=stage[target.stage],to=stage[card.stage];
+  if(to===undefined||from===undefined||to!==from+1)return false;
+  if(!card.evolvesFrom)return false;
+  if(card.evolvesFrom!==target.name&&card.evolvesFrom!==target.number)return false;
+  if(target._enteredTurn===this.turn||target._evolvedTurn===this.turn)return false;
+  return true;
+ }
+ evolve(handIndex,targetSlot){
+  const side=this.current,p=this.players[side],card=p.hand[Number(handIndex)],target=this.getPokemon(side,targetSlot);
+  if(!this.canEvolve(card,target,side))throw new Error("進化条件を満たしていません（進化元・進化段階・出したターンを確認してください）");
+  const oldName=target.name,damage=Number(target._damage||0);
+  const updated={...target,...card,_battleId:target._battleId,_enteredTurn:target._enteredTurn,_evolvedTurn:this.turn,_damage:damage,specialConditions:[]};
+  if((target.specialConditions||[]).length)this.note(`${oldName}が進化したため、特殊状態がすべて回復しました`);
+  const idx=Number(String(targetSlot).replace("bench-",""));
+  if(targetSlot==="active")p.active=updated;else p.bench[idx]=updated;
+  p.hand.splice(Number(handIndex),1);
+  this.note(`プレイヤー${side+1}の${oldName}が${card.name}に進化しました`);
+  if(card.evolutionEffectType==="evolve_draw_1"){const drawn=p.deck.splice(Math.max(0,p.deck.length-1),1);p.hand.push(...drawn);this.note(`${card.name}の進化時効果：${drawn.length}枚引きました`)}
+  if(card.evolutionEffectType==="evolve_heal_20"){updated._damage=Math.max(0,Number(updated._damage||0)-20);this.note(`${card.name}の進化時効果：20回復しました`)}
+  return updated;
+ }
+
+ retreat(targetSlot){
+  const side=this.current,p=this.players[side];
+  if(!p.hasDrawn)throw new Error("先にターン開始時のドローをしてください");
+  if(this.winner!==null)throw new Error("対戦は終了しています");
+  if(this.retreatedThisTurn)throw new Error("にげるは1ターンに1回までです");
+  if(!p.active)throw new Error("バトル場にポケモンがいません");
+  const index=Number(String(targetSlot||"").replace("bench-",""));
+  if(!String(targetSlot||"").startsWith("bench-")||!Number.isInteger(index)||!p.bench[index])throw new Error("入れ替えるベンチポケモンを選んでください");
+  const cost=Math.max(0,Number(p.active.retreat||0));
+  const key=p.active._battleId,energy=p.attachedEnergy[key]||[];
+  if(energy.length<cost)throw new Error(`にげるためのエネルギーが不足しています（必要${cost}個）`);
+  const discarded=energy.splice(0,cost);if(key)p.attachedEnergy[key]=energy;
+  const outgoing=p.active,incoming=p.bench[index],hadConditions=(outgoing.specialConditions||[]).length>0;
+  outgoing.specialConditions=[];incoming.specialConditions=[];
+  p.active=incoming;p.bench[index]=outgoing;this.retreatedThisTurn=true;
+  this.note(`プレイヤー${side+1}は${outgoing.name}のにげるコストとしてエネルギー${cost}個をトラッシュし、${incoming.name}と入れ替えました`);
+  if(hadConditions)this.note(`${outgoing.name}の特殊状態が入れ替えによりすべて回復しました`);
+  return {from:outgoing.name,to:incoming.name,discarded};
+ }
+ choosePromotion(side,index){
+  const player=this.players[side];if(!this.pendingPromotions[side])throw new Error("昇格を選ぶ必要はありません");
+  if(!Number.isInteger(index)||!player.bench[index])throw new Error("昇格させるベンチポケモンを選んでください");
+  player.active=player.bench.splice(index,1)[0];this.pendingPromotions[side]=false;
+  this.note(`プレイヤー${side+1}は${player.active.name}をバトル場に昇格させました`);return player.active;
+ }
+ checkGameEnd(){
+  if(this.winner!==null||this.drawResult)return true;
+  const reached=this.players.map(p=>p.points>=3);
+  if(reached[0]&&reached[1]){this.drawResult=true;this.pendingPromotions=[false,false];this.note("両プレイヤーが同時に3ポイント以上になったため、引き分けです");return true;}
+  if(reached[0]||reached[1]){this.winner=reached[0]?0:1;this.pendingPromotions=[false,false];this.note(`プレイヤー${this.winner+1}の勝利！（3ポイント到達）`);return true;}
+  const out=this.players.map(p=>!p.active&&p.bench.length===0);
+  if(out[0]&&out[1]){this.drawResult=true;this.pendingPromotions=[false,false];this.note("両プレイヤーともバトル場に出せるポケモンがいないため、引き分けです");return true;}
+  if(out[0]||out[1]){this.winner=out[0]?1:0;this.pendingPromotions=[false,false];this.note(`プレイヤー${this.winner+1}の勝利！（相手にバトル場へ出せるポケモンがいません）`);return true;}
+  return false;
+ }
+ resolveKnockout(side,target,reason="ワザ"){
+  const player=this.players[side],key=target?._battleId;if(key)delete player.attachedEnergy[key];
+  player.active=null;
+  if(player.bench.length){this.pendingPromotions[side]=true;this.note(`プレイヤー${side+1}はベンチから昇格させるポケモンを選んでください`);}
+  if(!this._deferEndCheck)this.checkGameEnd();
+ }
+ canAttack(side=this.current,attackIndex=0){
+  const p=this.players[side],target=this.players[1-side].active;
+  const attacks=p.active?.attacks?.length?p.active.attacks:(p.active?.attack?[p.active.attack]:[]);
+  const a=attacks[attackIndex];
+  if(!p.hasDrawn||this.attackUsedThisTurn||!a||(!Number(a.damage)&&!a.effectType)||!target||(this.winner!==null||this.drawResult))return false;
+  if(this.turn===1&&side===this.first&&!a.allowFirstTurnAttack&&!p.active?.allowFirstTurnAttack)return false;
+  const conditions=p.active?.specialConditions||[];if(conditions.includes("sleep")||conditions.includes("paralysis"))return false;
+  const energy=this.energiesFor(side,"active"),cost=Math.max(0,Number(a.cost||0)),discard=Math.max(0,Number(a.discard||0));
+  if(energy.length<cost||discard>energy.length)return false;
+  const required=Array.from({length:cost},(_,i)=>Array.isArray(a.costTypes)&&a.costTypes[i]?a.costTypes[i]:(p.active.type||""));
+  const pool=[...energy];
+  for(const type of required){let i=type&&type!=="無色"?pool.indexOf(type):0;if(i<0)return false;pool.splice(i,1)}
+  return true;
+ }
+ attack(attackIndex=0,effectTargetSlot=""){
+  const side=this.current,attacker=this.players[side],defender=this.players[1-side],source=attacker.active,target=defender.active;
+  if(!this.canAttack(side,attackIndex))throw new Error("ワザを使う条件を満たしていません（エネルギー・ワザ使用回数を確認してください）");
+  const attacks=source.attacks?.length?source.attacks:(source.attack?[source.attack]:[]),atk=attacks[attackIndex];
+  if(atk.effectType==="damage_bench_20") { const bi=Number(String(effectTargetSlot).replace("bench-","")); if(!String(effectTargetSlot).startsWith("bench-")||!defender.bench[bi]) throw new Error("追加ダメージを与える相手ベンチを選んでください"); }
+  const energyKey=source._battleId,energy=attacker.attachedEnergy[energyKey]||[];
+  const cost=Math.max(0,Number(atk.cost||0)),required=Array.from({length:cost},(_,i)=>Array.isArray(atk.costTypes)&&atk.costTypes[i]?atk.costTypes[i]:(source.type||""));
+  const selected=[];
+  for(const type of required){let i=type&&type!=="無色"?energy.indexOf(type):0;if(i<0)throw new Error("必要なエネルギーが不足しています");selected.push(energy.splice(i,1)[0])}
+  const discard=Math.max(0,Number(atk.discard||0));
+  for(let i=0;i<discard;i++){if(!energy.length)throw new Error("トラッシュするエネルギーが不足しています");energy.pop()}
+  attacker.attachedEnergy[energyKey]=energy;
+  const base=Math.max(0,Number(atk.damage||0))+Math.max(0,Number(atk.bonusDamage||0))+Math.max(0,Number(source.toolDamageBonus||0));
+  const weakness=hasWeaknessAgainst(target,source)?20:0;
+  const reduction=Number(target.damageReduction||0)+Number(target.toolDamageReduction||0);
+  const damage=Math.max(0,base+weakness-reduction);
+  target._damage=Number(target._damage||0)+damage;
+  this.attackUsedThisTurn=true;
+  this.note(`プレイヤー${side+1}の${source.name}の「${atk.name||"ワザ"}」！ ${target.name}に${damage}ダメージ（基本${atk.damage||0}・追加${atk.bonusDamage||0}・弱点+${weakness}・軽減-${reduction}）`);
+  if(cost)this.note(`ワザの使用コストとしてエネルギー${cost}個をトラッシュしました`);
+  if(discard)this.note(`ワザの効果でエネルギー${discard}個を追加でトラッシュしました`);
+  if(atk.bonusDamage)this.note(`ワザの追加ダメージ：+${atk.bonusDamage}`);
+  const effectType=atk.effectType||"";
+  if(effectType==="damage_bench_20"){
+   const benchIndex=Number(String(effectTargetSlot).replace("bench-",""));const benchTarget=defender.bench[benchIndex];
+   if(!String(effectTargetSlot).startsWith("bench-")||!benchTarget)throw new Error("追加ダメージを与える相手ベンチを選んでください");
+   benchTarget._damage=Number(benchTarget._damage||0)+20;this.note(`ワザの追加効果で相手ベンチの${benchTarget.name}に20ダメージ`);
+   if(Math.max(0,Number(benchTarget.hp||0)-benchTarget._damage)<=0){const pts=pointsForPokemon(benchTarget);attacker.points+=pts;this.note(`${benchTarget.name}がきぜつ！ プレイヤー${side+1}に${pts}ポイント`);const bk=benchTarget._battleId;if(bk)delete defender.attachedEnergy[bk];defender.bench.splice(benchIndex,1);this.checkGameEnd();}
+  }else if(["poison","burn","sleep","paralysis"].includes(effectType)){
+   target.specialConditions=Array.isArray(target.specialConditions)?target.specialConditions:[];
+   if(!target.specialConditions.includes(effectType))target.specialConditions.push(effectType);
+   const labels={poison:"どく",burn:"やけど",sleep:"ねむり",paralysis:"マヒ"};this.note(`ワザの追加効果で相手の${target.name}を「${labels[effectType]}」にしました`);
+  }
+  // ワザの追加効果。カードごとの効果は effectType で明示的に指定する。
+  if(effectType==="heal_self_20"){
+   const before=Number(source._damage||0);source._damage=Math.max(0,before-20);
+   this.note(`${source.name}のワザの効果で自分を20回復しました（実際の回復${before-source._damage}）`);
+  }else if(effectType==="heal_all_own_20"){
+   const own=[...(attacker.active?[attacker.active]:[]),...attacker.bench];
+   for(const pokemon of own){const before=Number(pokemon._damage||0);pokemon._damage=Math.max(0,before-20);}
+   this.note(`ワザの効果で自分のポケモン全員を最大20回復しました`);
+  }else if(effectType==="self_damage_20"){
+   source._damage=Number(source._damage||0)+20;
+   this.note(`${source.name}はワザの反動で20ダメージを受けました`);
+  }else if(effectType==="draw_1"){
+   if(attacker.deck.length)attacker.hand.push(attacker.deck.pop());
+   this.note(`ワザの効果でプレイヤー${side+1}は山札から1枚引きました（残り${attacker.deck.length}枚）`);
+  }else if(effectType==="damage_opponent_active_20"){
+   target._damage=Number(target._damage||0)+20;
+   this.note(`ワザの追加効果で相手のバトル場に20ダメージ`);
+  }
+  const selfHp=Math.max(0,Number(source.hp||0)-Number(source._damage||0));
+  if(selfHp<=0 && attacker.active===source){
+   const selfPoints=pointsForPokemon(source);defender.points+=selfPoints;
+   this.note(`${source.name}が反動で きぜつ！ プレイヤー${1-side+1}に${selfPoints}ポイント`);
+   this.resolveKnockout(side,source,"ワザの反動");
+  }
+  const hp=Math.max(0,Number(target.hp||0)-Number(target._damage||0));
+  if(hp<=0 && defender.active===target){
+   const points=pointsForPokemon(target);
+   attacker.points+=points;
+   this.note(`${target.name}がきぜつ！ プレイヤー${side+1}に${points}ポイント`);
+   const key=target._battleId;if(key)delete defender.attachedEnergy[key];
+   this.resolveKnockout(1-side,target,"ワザ");
+  }
+  return {damage,hp:Math.max(0,hp),knockedOut:hp<=0,winner:this.winner,draw:this.drawResult};
+ }
+
+ canUseAbility(slot="active"){
+  const side=this.current,p=this.players[side],pokemon=this.getPokemon(side,slot);
+  if(!pokemon||!p.hasDrawn||this.winner!==null||this.drawResult)return false;
+  const type=pokemon.abilityType||"";
+  if(!type)return false;
+  const key=pokemon._abilityUseId||pokemon._battleId||`${side}-${slot}-${pokemon.name}`;
+  if(this.usedAbilitiesThisTurn.has(key))return false;
+  const energyTypes={attach_lightning_to_active:"雷",attach_water_to_active:"水",attach_fire_to_active:"炎",attach_grass_to_active:"草",attach_psychic_to_active:"超",attach_fighting_to_active:"闘",attach_metal_to_active:"鋼",attach_darkness_to_active:"悪"};
+  if(energyTypes[type])return !!p.active;
+  if(type==="draw_1"||type==="draw_2")return p.deck.length>0;
+  if(type==="heal_active_20")return !!p.active&&Number(p.active._damage||0)>0;
+  if(type==="heal_self_20")return Number(pokemon._damage||0)>0;
+  if(type==="damage_opponent_active_20")return !!this.players[1-side].active;
+  if(type==="attach_energy_to_selected")return !!p.active;
+  if(type==="move_energy_to_selected")return this.energiesFor(side,slot).length>0;
+  return false;
+ }
+ useAbility(slot="active",targetSlot="active"){
+  const side=this.current,p=this.players[side],op=this.players[1-side],pokemon=this.getPokemon(side,slot);
+  if(!this.canUseAbility(slot))throw new Error("特性を使う条件を満たしていません");
+  const key=pokemon._abilityUseId||(pokemon._abilityUseId=`ability-${side}-${Math.random().toString(36).slice(2)}`);
+  const type=pokemon.abilityType;
+  const energyTypes={attach_lightning_to_active:"雷",attach_water_to_active:"水",attach_fire_to_active:"炎",attach_grass_to_active:"草",attach_psychic_to_active:"超",attach_fighting_to_active:"闘",attach_metal_to_active:"鋼",attach_darkness_to_active:"悪"};
+  if(energyTypes[type]){
+   const active=p.active,energyKey=active._battleId||(active._battleId=`${side}-${Math.random().toString(36).slice(2)}`);
+   p.attachedEnergy[energyKey]??=[];p.attachedEnergy[energyKey].push(energyTypes[type]);
+   this.note(`プレイヤー${side+1}が${pokemon.name}の特性「${pokemon.abilityName||"特性"}」を使い、バトル場の${active.name}に${energyTypes[type]}エネルギーを付けました`);
+  }else if(type==="draw_1"||type==="draw_2"){
+   const count=type==="draw_1"?1:2,drawn=p.deck.splice(Math.max(0,p.deck.length-count),count).reverse();p.hand.push(...drawn);
+   this.note(`プレイヤー${side+1}が${pokemon.name}の特性「${pokemon.abilityName||"特性"}」を使い、${drawn.length}枚引きました`);
+  }else if(type==="heal_active_20"||type==="heal_self_20"){
+   const target=type==="heal_active_20"?p.active:pokemon,old=Number(target._damage||0);target._damage=Math.max(0,old-20);
+   this.note(`${target.name}は特性で20回復しました`);
+  }else if(type==="attach_energy_to_selected"){
+   const target=this.getPokemon(side,targetSlot);if(!target)throw new Error("エネルギーを付ける対象を選んでください");
+   const energyType=pokemon.abilityEnergyType||"雷",energyKey=target._battleId||(target._battleId=`${side}-${Math.random().toString(36).slice(2)}`);
+   p.attachedEnergy[energyKey]??=[];p.attachedEnergy[energyKey].push(energyType);
+   this.note(`${pokemon.name}の特性で${target.name}に${energyType}エネルギーを付けました`);
+  }else if(type==="move_energy_to_selected"){
+   const target=this.getPokemon(side,targetSlot);if(!target)throw new Error("移動先のポケモンを選んでください");
+   const sourceKey=pokemon._battleId,sourceEnergy=p.attachedEnergy[sourceKey]||[];if(!sourceEnergy.length)throw new Error("このポケモンに移動できるエネルギーがありません");
+   const moved=sourceEnergy.pop(),targetKey=target._battleId||(target._battleId=`${side}-${Math.random().toString(36).slice(2)}`);
+   p.attachedEnergy[sourceKey]=sourceEnergy;p.attachedEnergy[targetKey]??=[];p.attachedEnergy[targetKey].push(moved);
+   this.note(`${pokemon.name}から${target.name}へ${moved}エネルギーを1個移動しました`);
+  }else if(type==="damage_opponent_active_20"){
+   const target=op.active;target._damage=Number(target._damage||0)+20;this.note(`${pokemon.name}の特性で相手の${target.name}に20ダメージ`);
+   const hp=Math.max(0,Number(target.hp||0)-target._damage);
+   if(hp<=0){const points=pointsForPokemon(target);p.points+=points;this.note(`${target.name}がきぜつ！ プレイヤー${side+1}に${points}ポイント`);const energyKey=target._battleId;if(energyKey)delete op.attachedEnergy[energyKey];this.resolveKnockout(1-side,target,"特性");}
+  }else throw new Error("この特性の処理はまだ対応していません");
+  this.usedAbilitiesThisTurn.add(key);return true;
+ }
+ useCard(handIndex,targetSlot=null){
+  const side=this.current,p=this.players[side],op=this.players[1-side];
+  if(!p.hasDrawn)throw new Error("先にターン開始時のドローをしてください");
+  const card=p.hand[Number(handIndex)];if(!card)throw new Error("使用するカードを選んでください");
+  const name=String(card.name||"").replace(/[\s　]/g,"");
+  const isSupport=(card.kind==="サポート"||/博士の研究|ナツメ|アカギ|イリマ/.test(name));
+  if(isSupport&&this.supportUsedThisTurn)throw new Error("サポートは自分の番に1枚までです");
+  const takeFromHand=()=>p.hand.splice(Number(handIndex),1)[0];
+  if(name.includes("博士の研究")){
+   takeFromHand();const drawn=p.deck.splice(Math.max(0,p.deck.length-2),2).reverse();p.hand.push(...drawn);this.note(`プレイヤー${side+1}が博士の研究を使用し${drawn.length}枚引きました`);
+  }else if(name.includes("モンスターボール")){
+   takeFromHand();const candidates=p.deck.map((c,i)=>({c,i})).filter(x=>isBasic(x.c));
+   if(candidates.length){const chosen=candidates[Math.floor(Math.random()*candidates.length)];p.hand.push(p.deck.splice(chosen.i,1)[0]);this.note(`プレイヤー${side+1}がモンスターボールでたねポケモンを手札に加えました`)}else this.note("モンスターボール：山札にたねポケモンがありませんでした");
+  }else if(name.includes("ナツメ")){
+   if(!op.bench.length)throw new Error("相手のベンチにポケモンがいません");const i=Number(String(targetSlot||"").replace("bench-",""));if(!Number.isInteger(i)||!op.bench[i])throw new Error("相手のベンチポケモンを選んでください");
+   takeFromHand();const old=op.active;old.specialConditions=[];op.bench[i].specialConditions=[];op.active=op.bench[i];op.bench[i]=old;this.note(`プレイヤー${side+1}がナツメを使用し、相手のバトル場とベンチを入れ替えました`);
+  }else if(name.includes("アカギ")){
+   const eligible=op.bench.map((c,i)=>({c,i})).filter(x=>Number(x.c._damage||0)>0);if(!eligible.length)throw new Error("相手のベンチにダメージを受けたポケモンがいません");
+   const i=Number(String(targetSlot||"").replace("bench-",""));if(!eligible.some(x=>x.i===i))throw new Error("ダメージを受けている相手のベンチポケモンを選んでください");
+   takeFromHand();const old=op.active;old.specialConditions=[];op.bench[i].specialConditions=[];op.active=op.bench[i];op.bench[i]=old;this.note(`プレイヤー${side+1}がアカギを使用し、ダメージを受けた相手のベンチポケモンをバトル場に呼びました`);
+  }else if(name.includes("イリマ")){
+   const all=[...(p.active?[{slot:"active",c:p.active}]:[]),...p.bench.map((c,i)=>({slot:`bench-${i}`,c}))];const eligible=all.filter(x=>Number(x.c._damage||0)>0&&(x.c.type==="無色"||x.c.type==="Colorless"));
+   if(!eligible.length)throw new Error("手札に戻せるダメージを受けた無色ポケモンがいません");const chosen=eligible.find(x=>x.slot===targetSlot);if(!chosen)throw new Error("対象の無色ポケモンを選んでください");
+   takeFromHand();p.hand.push(chosen.c);const key=chosen.c._battleId;if(key)delete p.attachedEnergy[key];if(chosen.slot==="active")p.active=p.bench.shift()||null;else p.bench.splice(Number(chosen.slot.slice(6)),1);this.note(`プレイヤー${side+1}がイリマを使用し、${chosen.c.name}を手札に戻しました`);
+  }else if(card.kind==="ポケモンのどうぐ"){
+   if(!targetSlot)throw new Error("どうぐを付けるポケモンを選んでください");
+   const target=this.getPokemon(side,targetSlot);if(!target)throw new Error("対象のポケモンがいません");
+   if(target.toolName)throw new Error("このポケモンには既にどうぐが付いています");
+   takeFromHand();target.toolName=card.name;
+   if(card.effectType==="tool_reduce_20")target.toolDamageReduction=20;
+   if(card.effectType==="tool_damage_plus_30")target.toolDamageBonus=30;
+   this.note(`プレイヤー${side+1}が${card.name}を${target.name}に付けました`);
+  }else if(card.kind==="スタジアム"){
+   takeFromHand();p.stadium=card;op.stadium=null;
+   this.note(`プレイヤー${side+1}がスタジアム「${card.name}」を場に出しました`);
+  }else{throw new Error("このカード効果はまだ実装されていません")}
+  if(isSupport)this.supportUsedThisTurn=true;
+  return true;
+ }
+
+ knockOutActive(side,reason="特殊状態"){
+  const player=this.players[side],target=player.active;if(!target)return;
+  const points=pointsForPokemon(target);
+  this.players[1-side].points+=points;this.note(`${target.name}は${reason}できぜつ！ プレイヤー${2-side}に${points}ポイント`);
+  const key=target._battleId;if(key)delete player.attachedEnergy[key];
+  this.resolveKnockout(side,target,reason);
+ }
+ processBetweenTurns(endingSide){
+  this._deferEndCheck=true;
+  for(let side=0;side<2;side++){
+   const pokemon=this.players[side].active;if(!pokemon)continue;
+   pokemon.specialConditions=Array.isArray(pokemon.specialConditions)?pokemon.specialConditions:[];
+   if(pokemon.specialConditions.includes("poison")){
+    pokemon._damage=Number(pokemon._damage||0)+10;this.note(`${pokemon.name}はどくのダメージを10受けました`);
+    if(Number(pokemon.hp||0)-pokemon._damage<=0){this.knockOutActive(side,"どく");continue;}
+   }
+   if(pokemon.specialConditions.includes("burn")){
+    pokemon._damage=Number(pokemon._damage||0)+20;this.note(`${pokemon.name}はやけどのダメージを20受けました`);
+    if(Number(pokemon.hp||0)-pokemon._damage<=0){this.knockOutActive(side,"やけど");continue;}
+    if(Math.random()<0.5){pokemon.specialConditions=pokemon.specialConditions.filter(x=>x!=="burn");this.note(`${pokemon.name}のやけどが回復しました（コイントス：オモテ）`)}else this.note(`${pokemon.name}のやけどは続いています（コイントス：ウラ）`);
+   }
+   if(pokemon.specialConditions.includes("sleep")){
+    if(Math.random()<0.5){pokemon.specialConditions=pokemon.specialConditions.filter(x=>x!=="sleep");this.note(`${pokemon.name}はねむりから回復しました（コイントス：オモテ）`)}else this.note(`${pokemon.name}はまだねむっています（コイントス：ウラ）`);
+   }
+   if(side===endingSide&&pokemon.specialConditions.includes("paralysis")){
+    pokemon.specialConditions=pokemon.specialConditions.filter(x=>x!=="paralysis");this.note(`${pokemon.name}のマヒが回復しました`);
+   }
+  }
+  this._deferEndCheck=false;
+  this.checkGameEnd();
+ }
+ endTurn(){const p=this.players[this.current];if(!p.hasDrawn)throw new Error("先にドローしてください");
+  const stadium=this.players[1].stadium||this.players[0].stadium;
+  if(stadium?.effectType==="stadium_heal_water_20"){
+   for(let side=0;side<2;side++){const player=this.players[side],targets=[...(player.active?[player.active]:[]),...player.bench];for(const pokemon of targets){const energies=this.energiesFor(side,pokemon===player.active?"active":`bench-${player.bench.indexOf(pokemon)}`);if(energies.includes("水")&&Number(pokemon._damage||0)>0){pokemon._damage=Math.max(0,pokemon._damage-20);this.note(`スタジアム「${stadium.name}」の効果で${pokemon.name}が20回復しました`)}}}
+  }
+  this.processBetweenTurns(this.current);
+  if(this.winner!==null||this.drawResult)return;
+  p.hasDrawn=false;this.energyAttachedThisTurn=false;this.attackUsedThisTurn=false;this.supportUsedThisTurn=false;this.retreatedThisTurn=false;this.usedAbilitiesThisTurn.clear();this.current=1-this.current;if(this.current===this.first)this.turn++;this.note(`プレイヤー${this.current+1}の番です`)}
+}
+exports.isBasic=isBasic;
+exports.shuffle=shuffle;
+exports.pointsForPokemon=pointsForPokemon;
+exports.BattleEngine=BattleEngine;
+
+};
+function __require(name){if(__cache[name])return __cache[name].exports;const m={exports:{}};__cache[name]=m;if(!__mods[name])throw new Error("Module not found: "+name);__mods[name](m,m.exports,__require);return m.exports;}
+__require("app.js");
+</script>
+</body></html>
